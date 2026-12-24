@@ -10,6 +10,7 @@ import {
   CheckCheck,
   Dumbbell,
   Medal,
+  Salad,
   Flame,
   Hand,
   MessageSquareQuote,
@@ -53,6 +54,7 @@ const ICONS: Record<string, LucideIcon> = {
   renewals_digest: AlarmClock,
   quiet_clients: Users,
   workout_plan: Dumbbell,
+  meal_plan: Salad,
   pr: Medal,
   client_pr: Medal,
 };

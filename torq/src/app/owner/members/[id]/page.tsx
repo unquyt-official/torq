@@ -14,6 +14,7 @@ import { PageHeader } from "@/components/page-header";
 import { ClientProgress } from "@/app/coach/client-progress";
 import { GoalsForm } from "@/app/coach/goals-form";
 import { CoachNoteForm } from "@/app/coach/note-form";
+import { MealCard } from "@/app/coach/meal-card";
 import { PlanCard } from "@/app/coach/plan-card";
 import { effectiveGoals, suggestedGoals } from "@/lib/goals";
 import { formatDate, formatInr, toDateInput } from "@/lib/labels";
@@ -157,6 +158,10 @@ export default async function MemberPage({
             <PlanCard
               memberId={member.id}
               editHref={`/owner/members/${member.id}/plan`}
+            />
+            <MealCard
+              memberId={member.id}
+              editHref={`/owner/members/${member.id}/meals`}
             />
             <Card>
               <CardHeader>

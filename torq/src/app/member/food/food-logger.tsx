@@ -201,6 +201,24 @@ export function FoodLogger({ defaultMeal }: { defaultMeal: string }) {
                 step="0.1"
                 errors={custom.fieldErrors?.proteinG}
               />
+              <FormField
+                label="Carbs (g)"
+                name="carbsG"
+                type="number"
+                inputMode="decimal"
+                min={0}
+                step="0.1"
+                errors={custom.fieldErrors?.carbsG}
+              />
+              <FormField
+                label="Fat (g)"
+                name="fatG"
+                type="number"
+                inputMode="decimal"
+                min={0}
+                step="0.1"
+                errors={custom.fieldErrors?.fatG}
+              />
             </div>
             <FormStatus state={custom} />
             <SubmitButton pending={customPending} pendingLabel="Adding…">

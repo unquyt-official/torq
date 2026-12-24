@@ -88,6 +88,7 @@ model Gym {
   memberships     Membership[]
   dailyLogs       DailyLog[]
   foodEntries     FoodEntry[]
+  mealPlans       MealPlan[]
   notifications   Notification[]
   exercises       Exercise[]
   workoutPlans    WorkoutPlan[]
@@ -138,6 +139,7 @@ model Profile {
   memberships   Membership[]
   dailyLogs     DailyLog[]
   foodEntries   FoodEntry[]
+  mealPlan      MealPlan?
   notifications Notification[]
   workoutPlans  WorkoutPlan[]  @relation("PlanMember")
   workoutLogs   WorkoutLog[]
@@ -204,21 +206,61 @@ model DailyLog {
 
 /// Something a member ate.
 model FoodEntry {
+  id         String   @id @default(uuid()) @db.Uuid
+  gymId      String   @db.Uuid
+  memberId   String   @db.Uuid
+  date       DateTime @db.Date
+  meal       MealType
+  name       String
+  quantity   String? // e.g. "2 rotis", "1 katori"
+  calories   Int
+  proteinG   Float    @default(0)
+  carbsG     Float    @default(0)
+  fatG       Float    @default(0)
+  // Set when logged from the member's meal plan ("Ate this"), to tick the item off.
+  planItemId String?  @db.Uuid
+  createdAt  DateTime @default(now())
+
+  gym      Gym           @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  member   Profile       @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  planItem MealPlanItem? @relation(fields: [planItemId], references: [id], onDelete: SetNull)
+
+  @@unique([memberId, date, planItemId]) // a plan item is logged at most once a day (NULLs = free logs, unlimited)
+  @@index([memberId, date])
+}
+
+/// A member's daily meal plan (one per member), built by their trainer/owner.
+model MealPlan {
   id        String   @id @default(uuid()) @db.Uuid
   gymId     String   @db.Uuid
-  memberId  String   @db.Uuid
-  date      DateTime @db.Date
-  meal      MealType
+  memberId  String   @unique @db.Uuid
   name      String
-  quantity  String? // e.g. "2 rotis", "1 katori"
-  calories  Int
-  proteinG  Float    @default(0)
+  notes     String?
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  gym    Gym     @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  member Profile @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  gym    Gym            @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  member Profile        @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  items  MealPlanItem[]
+}
 
-  @@index([memberId, date])
+/// One food in a meal plan. Nutrition is a snapshot (per the whole portion).
+model MealPlanItem {
+  id       String   @id @default(uuid()) @db.Uuid
+  planId   String   @db.Uuid
+  meal     MealType
+  order    Int
+  name     String
+  quantity String? // "2 rotis", "1 katori"
+  calories Int
+  proteinG Float    @default(0)
+  carbsG   Float    @default(0)
+  fatG     Float    @default(0)
+
+  plan    MealPlan    @relation(fields: [planId], references: [id], onDelete: Cascade)
+  entries FoodEntry[]
+
+  @@index([planId, meal, order])
 }
 
 /// In-app notification for one person (member, trainer or owner).

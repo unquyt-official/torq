@@ -26,7 +26,8 @@ export type NotificationKind =
   | "quiet_clients"
   | "workout_plan"
   | "pr"
-  | "client_pr";
+  | "client_pr"
+  | "meal_plan";
 
 type NewNotification = {
   recipientId: string;

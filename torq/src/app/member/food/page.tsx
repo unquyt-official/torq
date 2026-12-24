@@ -7,21 +7,29 @@ import { requireProfile } from "@/lib/auth";
 import { MEALS, mealForNow } from "@/lib/foods";
 import { effectiveGoals } from "@/lib/goals";
 import { todayIST } from "@/lib/membership";
+import { getMealPlan } from "@/lib/meals";
 import { prisma } from "@/lib/prisma";
 import { DeleteFoodButton } from "./delete-food-button";
 import { FoodLogger } from "./food-logger";
+import { MealPlanToday } from "./meal-plan-today";
 
 export const metadata: Metadata = { title: "Food · Torq" };
 
 export default async function FoodPage() {
   const member = await requireProfile(["MEMBER"]);
-  const entries = await prisma.foodEntry.findMany({
-    where: { memberId: member.id, date: todayIST() },
-    orderBy: { createdAt: "asc" },
-  });
+  const [entries, plan] = await Promise.all([
+    prisma.foodEntry.findMany({
+      where: { memberId: member.id, date: todayIST() },
+      orderBy: { createdAt: "asc" },
+    }),
+    getMealPlan(member.id),
+  ]);
+  const eatenItems = new Set(entries.map((e) => e.planItemId).filter(Boolean));
   const goals = effectiveGoals(member);
   const calories = entries.reduce((s, e) => s + e.calories, 0);
   const protein = Math.round(entries.reduce((s, e) => s + e.proteinG, 0));
+  const carbs = Math.round(entries.reduce((s, e) => s + e.carbsG, 0));
+  const fat = Math.round(entries.reduce((s, e) => s + e.fatG, 0));
   const left = goals.calories - calories;
 
   return (
@@ -50,8 +58,27 @@ export default async function FoodPage() {
             unit=" g"
             barClass="bg-chart-3"
           />
+          <p className="text-muted-foreground text-xs sm:col-span-2">
+            Carbs {carbs} g · Fat {fat} g
+          </p>
         </CardContent>
       </Card>
+
+      {plan && plan.items.length > 0 && (
+        <MealPlanToday
+          name={plan.name}
+          notes={plan.notes}
+          items={plan.items.map((i) => ({
+            id: i.id,
+            meal: i.meal,
+            name: i.name,
+            quantity: i.quantity,
+            calories: i.calories,
+            proteinG: i.proteinG,
+            eaten: eatenItems.has(i.id),
+          }))}
+        />
+      )}
 
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_400px]">
         <FoodLogger defaultMeal={mealForNow()} />

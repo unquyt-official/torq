@@ -43,7 +43,7 @@ flowchart TD
 | **1** ✅ | **Auth & multi-gym core** | Login/signup (email + password, OTP later), roles (Owner/Trainer/Member), each gym has its own data (`gymId` on every record), gym onboarding flow | Two test gyms can't see each other's data |
 | **2** ✅ | **Member management** | Add / edit / delete / search members; profile (age, height, weight, goal, injuries, diet preference); membership plans (monthly/quarterly/yearly); assign a trainer; invite a member to log in | Owner can manage 100+ members smoothly |
 | **3** ✅ | **Workout planner** | Exercise library (name, muscle group, video/GIF link); weekly plan builder (days → exercises → sets/reps/weight); templates; member logs sets done; history | Member opens "Today's Workout" and logs it |
-| **4** | **Meal planner** | Food database (Indian foods first: roti, dal, paneer, etc.) with calories and macros; daily meal plan builder (breakfast/lunch/dinner/snacks); veg/non-veg/egg/Jain filters; member logs meals and water | Member sees their daily calorie and macro target vs actual |
+| **4** ✅ | **Meal planner** | Food database (Indian foods first: roti, dal, paneer, etc.) with calories and macros; daily meal plan builder (breakfast/lunch/dinner/snacks); veg/non-veg/egg/Jain filters; member logs meals and water | Member sees their daily calorie and macro target vs actual |
 | **5** | **AI Coach** ⭐ | One click generates a workout and meal plan from the member's goal, level, diet, budget and injuries; trainer reviews and edits before assigning; "Ask the coach" chat for members | Trainer creates a personalized plan in under 1 minute |
 | **6** | **Attendance, fees & payments** | QR check-in at the gym desk; fee due dates; automatic reminders (WhatsApp/SMS/email); online payment (Razorpay/UPI); invoices | Owner sees who's due and who paid this month |
 | **7** | **Dashboards & progress** | Owner: active members, revenue, renewals due, churn risk. Member: weight chart, body measurements, progress photos, streaks | Each role has a useful home screen |
@@ -111,4 +111,4 @@ Entrepreneur/
 
 ---
 
-*Status: Phases 0–3 complete, plus daily tracking, themes, notifications and gamification. Next: Phase 4 (Meal planner: full food database and trainer-built meal plans).*
+*Status: Phases 0–4 complete, plus daily tracking, themes, notifications, gamification, owner settings and self-service profiles. Next: Phase 5 (AI Coach: auto-generate workout and meal plans).*

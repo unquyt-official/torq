@@ -121,10 +121,22 @@ export async function addPresetFood(
       quantity: n === 1 ? preset.serving : `${n} × ${preset.serving}`,
       calories: Math.round(preset.calories * n),
       proteinG: Math.round(preset.proteinG * n * 10) / 10,
+      carbsG: Math.round(preset.carbsG * n * 10) / 10,
+      fatG: Math.round(preset.fatG * n * 10) / 10,
     },
   });
   refresh(memberId);
 }
+
+/** Optional grams field: empty = 0. */
+const grams = (what: string) =>
+  z.preprocess(
+    (v) => (v === "" || v == null ? 0 : v),
+    z.coerce
+      .number({ error: `Enter ${what} in grams` })
+      .min(0)
+      .max(500),
+  );
 
 const customFoodSchema = z.object({
   meal: MEAL,
@@ -135,10 +147,9 @@ const customFoodSchema = z.object({
     .int()
     .min(0)
     .max(5000, "That looks too high"),
-  proteinG: z.preprocess(
-    (v) => (v === "" ? 0 : v),
-    z.coerce.number({ error: "Enter protein in grams" }).min(0).max(300),
-  ),
+  proteinG: grams("protein"),
+  carbsG: grams("carbs"),
+  fatG: grams("fat"),
 });
 
 export async function addCustomFood(
@@ -167,4 +178,62 @@ export async function deleteFood(id: string) {
   // deleteMany + memberId: members can only delete their own entries.
   await prisma.foodEntry.deleteMany({ where: { id: foodId, memberId } });
   refresh();
+}
+
+// ---------- Meal plan: tick off what you ate ----------
+
+/** Plan items of MY meal plan, optionally only one meal. */
+async function myPlanItems(filter: { itemId?: string; meal?: string }) {
+  const { memberId, gymId, date } = await me();
+  const items = await prisma.mealPlanItem.findMany({
+    where: {
+      plan: { memberId },
+      ...(filter.itemId ? { id: z.uuid().parse(filter.itemId) } : {}),
+      ...(filter.meal ? { meal: MEAL.parse(filter.meal) } : {}),
+    },
+  });
+  return { memberId, gymId, date, items };
+}
+
+/** "Ate this": log plan items for today (skips ones already logged today). */
+export async function logPlanItems(filter: { itemId?: string; meal?: string }) {
+  const { memberId, gymId, date, items } = await myPlanItems(filter);
+  if (!items.length) throw new Error("Not in your meal plan");
+  const already = new Set(
+    (
+      await prisma.foodEntry.findMany({
+        where: { memberId, date, planItemId: { in: items.map((i) => i.id) } },
+        select: { planItemId: true },
+      })
+    ).map((e) => e.planItemId),
+  );
+  await prisma.foodEntry.createMany({
+    skipDuplicates: true, // DB unique (member, date, planItem) guards races
+    data: items
+      .filter((i) => !already.has(i.id))
+      .map((i) => ({
+        memberId,
+        gymId,
+        date,
+        meal: i.meal,
+        name: i.name,
+        quantity: i.quantity,
+        calories: i.calories,
+        proteinG: i.proteinG,
+        carbsG: i.carbsG,
+        fatG: i.fatG,
+        planItemId: i.id,
+      })),
+  });
+  refresh(memberId);
+}
+
+/** Undo "Ate this" for one plan item today. */
+export async function unlogPlanItem(itemId: string) {
+  const { memberId, date, items } = await myPlanItems({ itemId });
+  if (!items.length) throw new Error("Not in your meal plan");
+  await prisma.foodEntry.deleteMany({
+    where: { memberId, date, planItemId: items[0].id },
+  });
+  refresh(memberId);
 }
