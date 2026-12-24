@@ -1,6 +1,6 @@
 "use client";
 
-import { useOptimistic, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
   AlarmClock,
@@ -98,6 +98,11 @@ export function NotificationPanel({
     });
 
   const fresh = state.items.filter((n) => !n.read);
+  // Controlled tab: start on "New" when there's something unread; afterwards
+  // the user's choice sticks (marking items read doesn't flip the tab).
+  const [tab, setTab] = useState<string>(() =>
+    items.some((n) => !n.read) ? "new" : "all",
+  );
 
   return (
     <Popover>
@@ -121,7 +126,7 @@ export function NotificationPanel({
         )}
       </PopoverTrigger>
       <PopoverContent align="end" className="w-[min(92vw,380px)] p-0">
-        <Tabs defaultValue={fresh.length ? "new" : "all"}>
+        <Tabs value={tab} onValueChange={(v) => setTab(String(v))}>
           <div className="flex items-center justify-between gap-2 border-b px-4 pt-3 pb-2">
             <p className="font-heading text-lg font-bold">Notifications</p>
             <button
