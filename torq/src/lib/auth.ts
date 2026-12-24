@@ -1,6 +1,7 @@
 import "server-only";
 
 import { cache } from "react";
+import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import type { Role } from "@prisma/client";
 
@@ -14,6 +15,9 @@ import { createClient } from "@/lib/supabase/server";
 
 /** The verified Supabase auth user for this request, or null. */
 export const getAuthUser = cache(async () => {
+  // Session checks compare token expiry with the current time (Date.now()).
+  // Tell Next.js this is per-request I/O so it is never baked into a prerender.
+  await io();
   const supabase = await createClient();
   const {
     data: { user },
