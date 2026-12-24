@@ -1,0 +1,131 @@
+// Torq — database schema
+// Auth is handled by Supabase Auth (auth.users). Each Profile.id equals the Supabase auth user id.
+// Every gym-owned record carries gymId so gyms never see each other's data.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  PLATFORM_ADMIN
+  OWNER
+  TRAINER
+  MEMBER
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum FitnessGoal {
+  FAT_LOSS
+  MUSCLE_GAIN
+  STRENGTH
+  ENDURANCE
+  GENERAL_FITNESS
+}
+
+enum DietPreference {
+  VEG
+  NON_VEG
+  EGGETARIAN
+  VEGAN
+  JAIN
+}
+
+enum MembershipStatus {
+  ACTIVE
+  EXPIRED
+  FROZEN
+  CANCELLED
+}
+
+model Gym {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  slug      String   @unique // used for gym's portal URL: torq.app/<slug>
+  phone     String?
+  address   String?
+  city      String?
+  logoUrl   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  profiles        Profile[]
+  membershipPlans MembershipPlan[]
+  memberships     Membership[]
+}
+
+model Profile {
+  id        String   @id @db.Uuid // = Supabase auth.users.id
+  gymId     String?  @db.Uuid
+  role      Role     @default(MEMBER)
+  fullName  String
+  email     String?
+  phone     String?
+  avatarUrl String?
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Member fitness details
+  gender         Gender?
+  dateOfBirth    DateTime?       @db.Date
+  heightCm       Float?
+  weightKg       Float?
+  goal           FitnessGoal?
+  dietPreference DietPreference?
+  healthNotes    String? // injuries, conditions, allergies
+
+  // Trainer assignment (members point to their trainer)
+  trainerId String?   @db.Uuid
+  trainer   Profile?  @relation("TrainerClients", fields: [trainerId], references: [id])
+  clients   Profile[] @relation("TrainerClients")
+
+  gym         Gym?         @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  memberships Membership[]
+
+  @@index([gymId, role])
+}
+
+model MembershipPlan {
+  id             String   @id @default(uuid()) @db.Uuid
+  gymId          String   @db.Uuid
+  name           String // e.g. "Monthly", "Quarterly"
+  durationMonths Int
+  priceInr       Int
+  description    String?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+
+  gym         Gym          @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  memberships Membership[]
+
+  @@index([gymId])
+}
+
+model Membership {
+  id        String           @id @default(uuid()) @db.Uuid
+  gymId     String           @db.Uuid
+  memberId  String           @db.Uuid
+  planId    String           @db.Uuid
+  startDate DateTime         @db.Date
+  endDate   DateTime         @db.Date
+  status    MembershipStatus @default(ACTIVE)
+  createdAt DateTime         @default(now())
+
+  gym    Gym            @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  member Profile        @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  plan   MembershipPlan @relation(fields: [planId], references: [id])
+
+  @@index([gymId, status])
+  @@index([memberId])
+}
