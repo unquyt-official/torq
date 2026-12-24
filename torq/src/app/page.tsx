@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 
 import { buttonVariants } from "@/components/ui/button";
+import { Logo } from "@/components/logo";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -54,9 +55,7 @@ export default function Home() {
   return (
     <main className="flex flex-1 flex-col">
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-5">
-        <span className="text-2xl font-black tracking-tight">
-          TORQ<span className="text-primary">.</span>
-        </span>
+        <Logo className="text-3xl" />
         <nav className="flex gap-2">
           <Link href="/login" className={buttonVariants({ variant: "ghost" })}>
             Log in
@@ -71,7 +70,7 @@ export default function Home() {
         <Badge variant="secondary" className="mb-6">
           Built for independent gyms
         </Badge>
-        <h1 className="text-4xl font-black tracking-tight text-balance sm:text-6xl">
+        <h1 className="text-5xl font-extrabold text-balance uppercase sm:text-7xl">
           Run your gym. <span className="text-primary">Power</span> your
           members.
         </h1>

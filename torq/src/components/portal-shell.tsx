@@ -5,6 +5,7 @@ import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { logout } from "@/app/(auth)/actions";
 import { getCurrentProfile } from "@/lib/auth";
+import { Logo } from "@/components/logo";
 
 export type NavItem = { href: string; label: string };
 
@@ -27,11 +28,8 @@ export function PortalShell({
       <header className="bg-background border-b">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <div className="flex items-center gap-3">
-            <Link
-              href="/dashboard"
-              className="text-xl font-black tracking-tight"
-            >
-              TORQ<span className="text-primary">.</span>
+            <Link href="/dashboard">
+              <Logo />
             </Link>
             <span className="bg-muted text-muted-foreground rounded-md px-2 py-0.5 text-xs font-medium">
               {portalName}

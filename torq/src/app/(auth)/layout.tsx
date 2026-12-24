@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "@/components/logo";
 
 export default function AuthLayout({
   children,
@@ -7,8 +8,8 @@ export default function AuthLayout({
 }) {
   return (
     <main className="bg-muted/40 flex flex-1 flex-col items-center justify-center px-4 py-12">
-      <Link href="/" className="mb-8 text-3xl font-black tracking-tight">
-        TORQ<span className="text-primary">.</span>
+      <Link href="/" className="mb-8">
+        <Logo className="text-4xl" />
       </Link>
       <div className="w-full max-w-md">{children}</div>
     </main>
