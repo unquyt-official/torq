@@ -39,7 +39,12 @@ export default async function OwnerHome() {
     [
       prisma.profile.count({ where: { gymId, role: "MEMBER" } }),
       prisma.profile.count({
-        where: { gymId, role: "MEMBER", memberships: { some: current } },
+        where: {
+          gymId,
+          role: "MEMBER",
+          isActive: true,
+          memberships: { some: current },
+        },
       }),
       prisma.profile.count({ where: { gymId, role: "TRAINER" } }),
       prisma.membershipPlan.count({ where: { gymId, isActive: true } }),
@@ -90,18 +95,30 @@ export default async function OwnerHome() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard icon={Users} label="Total members" value={members} />
+        <StatCard
+          icon={Users}
+          label="Total members"
+          value={members}
+          tone="sky"
+        />
         <StatCard
           icon={CalendarCheck}
           label="Active members"
           value={activeMembers}
+          tone="emerald"
         />
         <StatCard
           icon={AlarmClock}
           label={`Expiring in ${EXPIRING_SOON_DAYS} days`}
           value={expiring.length}
+          tone="amber"
         />
-        <StatCard icon={Dumbbell} label="Trainers" value={trainers} />
+        <StatCard
+          icon={Dumbbell}
+          label="Trainers"
+          value={trainers}
+          tone="violet"
+        />
       </div>
 
       {!setupDone && (

@@ -42,6 +42,13 @@ enum DietPreference {
   JAIN
 }
 
+enum MealType {
+  BREAKFAST
+  LUNCH
+  DINNER
+  SNACK
+}
+
 enum MembershipStatus {
   ACTIVE
   EXPIRED
@@ -63,6 +70,8 @@ model Gym {
   profiles        Profile[]
   membershipPlans MembershipPlan[]
   memberships     Membership[]
+  dailyLogs       DailyLog[]
+  foodEntries     FoodEntry[]
 }
 
 model Profile {
@@ -87,6 +96,16 @@ model Profile {
   dietPreference DietPreference?
   healthNotes    String? // injuries, conditions, allergies
 
+  // Daily targets (set by trainer/owner; sensible defaults are computed when empty)
+  calorieGoal  Int?
+  proteinGoalG Int?
+  waterGoalMl  Int?
+  stepGoal     Int?
+
+  // Latest note from the trainer, shown on the member's home screen
+  coachNote   String?
+  coachNoteAt DateTime?
+
   // Trainer assignment (members point to their trainer)
   trainerId String?   @db.Uuid
   trainer   Profile?  @relation("TrainerClients", fields: [trainerId], references: [id])
@@ -94,6 +113,8 @@ model Profile {
 
   gym         Gym?         @relation(fields: [gymId], references: [id], onDelete: Cascade)
   memberships Membership[]
+  dailyLogs   DailyLog[]
+  foodEntries FoodEntry[]
 
   @@unique([gymId, email])
   @@index([gymId, role])
@@ -131,5 +152,45 @@ model Membership {
   plan   MembershipPlan @relation(fields: [planId], references: [id])
 
   @@index([gymId, status])
-  @@index([memberId])
+  @@index([memberId, status, endDate])
+}
+
+/// One row per member per day: water, steps, workout, weight, energy.
+model DailyLog {
+  id          String   @id @default(uuid()) @db.Uuid
+  gymId       String   @db.Uuid
+  memberId    String   @db.Uuid
+  date        DateTime @db.Date
+  waterMl     Int      @default(0)
+  steps       Int      @default(0)
+  workoutDone Boolean  @default(false)
+  weightKg    Float?
+  energy      Int? // 1 (drained) .. 5 (great)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  gym    Gym     @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  member Profile @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@unique([memberId, date])
+  @@index([gymId, date])
+}
+
+/// Something a member ate.
+model FoodEntry {
+  id        String   @id @default(uuid()) @db.Uuid
+  gymId     String   @db.Uuid
+  memberId  String   @db.Uuid
+  date      DateTime @db.Date
+  meal      MealType
+  name      String
+  quantity  String? // e.g. "2 rotis", "1 katori"
+  calories  Int
+  proteinG  Float    @default(0)
+  createdAt DateTime @default(now())
+
+  gym    Gym     @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  member Profile @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([memberId, date])
 }

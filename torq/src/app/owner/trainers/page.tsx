@@ -59,6 +59,11 @@ export default async function TrainersPage() {
                         >
                           {t.fullName}
                         </Link>
+                        {!t.isActive && (
+                          <Badge variant="outline" className="ml-2">
+                            Inactive
+                          </Badge>
+                        )}
                       </TableCell>
                       <TableCell>{t.phone ?? "—"}</TableCell>
                       <TableCell className="text-right">

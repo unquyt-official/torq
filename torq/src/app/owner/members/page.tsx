@@ -14,6 +14,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Avatar } from "@/components/avatar";
+import { Badge } from "@/components/ui/badge";
 import { MembershipBadge } from "@/components/membership-badge";
 import { NativeSelect } from "@/components/native-select";
 import { PageHeader } from "@/components/page-header";
@@ -36,6 +38,7 @@ const STATUS_FILTERS = [
   { value: "expiring", label: `Expiring in ${EXPIRING_SOON_DAYS} days` },
   { value: "expired", label: "Expired" },
   { value: "none", label: "No membership" },
+  { value: "inactive", label: "Inactive members" },
 ];
 
 export default async function MembersPage({
@@ -78,6 +81,7 @@ export default async function MembersPage({
       { memberships: { none: current } },
     ];
   if (status === "none") where.memberships = { none: { status: "ACTIVE" } };
+  if (status === "inactive") where.isActive = false;
 
   const [total, members] = await Promise.all([
     prisma.profile.count({ where }),
@@ -91,6 +95,7 @@ export default async function MembersPage({
         fullName: true,
         phone: true,
         userId: true,
+        isActive: true,
         trainer: { select: { fullName: true } },
         memberships: {
           where: { status: "ACTIVE" },
@@ -187,19 +192,32 @@ export default async function MembersPage({
                 {members.map((m) => {
                   const ms = m.memberships[0];
                   return (
-                    <TableRow key={m.id}>
+                    <TableRow
+                      key={m.id}
+                      className={m.isActive ? "" : "opacity-60"}
+                    >
                       <TableCell>
-                        <Link
-                          href={`/owner/members/${m.id}`}
-                          className="font-medium hover:underline"
-                        >
-                          {m.fullName}
-                        </Link>
-                        {m.phone && (
-                          <p className="text-muted-foreground text-xs">
-                            {m.phone}
-                          </p>
-                        )}
+                        <div className="flex items-center gap-3">
+                          <Avatar name={m.fullName} className="size-9" />
+                          <div className="min-w-0">
+                            <Link
+                              href={`/owner/members/${m.id}`}
+                              className="font-medium hover:underline"
+                            >
+                              {m.fullName}
+                            </Link>
+                            {!m.isActive && (
+                              <Badge variant="outline" className="ml-2">
+                                Inactive
+                              </Badge>
+                            )}
+                            {m.phone && (
+                              <p className="text-muted-foreground text-xs">
+                                {m.phone}
+                              </p>
+                            )}
+                          </div>
+                        </div>
                       </TableCell>
                       <TableCell>
                         <div className="flex flex-col items-start gap-1">

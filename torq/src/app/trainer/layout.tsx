@@ -1,4 +1,8 @@
-import { PortalShell } from "@/components/portal-shell";
+import { PortalShell, type NavItem } from "@/components/portal-shell";
+
+const NAV: NavItem[] = [
+  { href: "/trainer", label: "My clients", icon: "members" },
+];
 
 export default function TrainerLayout({
   children,
@@ -6,10 +10,7 @@ export default function TrainerLayout({
   children: React.ReactNode;
 }) {
   return (
-    <PortalShell
-      portalName="Trainer"
-      nav={[{ href: "/trainer", label: "My clients" }]}
-    >
+    <PortalShell portalName="Trainer" nav={NAV}>
       {children}
     </PortalShell>
   );

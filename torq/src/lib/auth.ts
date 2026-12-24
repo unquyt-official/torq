@@ -13,16 +13,23 @@ import { createClient } from "@/lib/supabase/server";
  * user from. Every portal page calls requireProfile() with the roles allowed.
  */
 
-/** The verified Supabase auth user for this request, or null. */
+/**
+ * The signed-in user's id for this request, or null.
+ *
+ * getClaims() verifies the session JWT's signature locally (this project signs
+ * with asymmetric ES256 keys; the public keys are fetched once and cached), so
+ * no round-trip to Supabase Auth is needed on every page. Deactivated people
+ * are still locked out immediately via Profile.isActive in requireProfile().
+ */
 export const getAuthUser = cache(async () => {
   // Session checks compare token expiry with the current time (Date.now()).
   // Tell Next.js this is per-request I/O so it is never baked into a prerender.
   await io();
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser(); // validated with Supabase Auth server
-  return user;
+  const { data, error } = await supabase.auth.getClaims();
+  const sub = data?.claims?.sub;
+  if (error || !sub) return null;
+  return { id: sub };
 });
 
 /** The Torq profile (with gym) for the signed-in user, or null. */

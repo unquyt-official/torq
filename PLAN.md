@@ -111,4 +111,4 @@ Entrepreneur/
 
 ---
 
-*Status: Phases 0–2 complete. Next: Phase 3 (Workout planner & logging).*
+*Status: Phases 0–2 complete, plus daily tracking (pulled forward from Phases 4 and 7): member goals, food/water/steps/workout/weight logging, streaks, trainer client-progress view, coach notes, active/inactive members. Next: Phase 3 (Workout planner & logging).*

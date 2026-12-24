@@ -9,6 +9,7 @@ import { requireOwner } from "@/lib/owner";
 import { prisma } from "@/lib/prisma";
 import { isAdminConfigured } from "@/lib/supabase/admin";
 import { AccessPanel } from "../../access-panel";
+import { ActiveToggle } from "../../active-toggle";
 import { deleteTrainer } from "../actions";
 import { TrainerForm } from "../trainer-form";
 
@@ -58,6 +59,11 @@ export default async function TrainerPage({
           </CardContent>
         </Card>
         <div className="grid gap-6">
+          <ActiveToggle
+            profileId={trainer.id}
+            isActive={trainer.isActive}
+            kind="trainer"
+          />
           <AccessPanel
             profileId={trainer.id}
             hasLogin={Boolean(trainer.userId)}

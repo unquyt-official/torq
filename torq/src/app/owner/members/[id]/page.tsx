@@ -1,14 +1,27 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import { PageHeader } from "@/components/page-header";
+import { ClientProgress } from "@/app/coach/client-progress";
+import { GoalsForm } from "@/app/coach/goals-form";
+import { CoachNoteForm } from "@/app/coach/note-form";
+import { effectiveGoals, suggestedGoals } from "@/lib/goals";
 import { formatDate, formatInr, toDateInput } from "@/lib/labels";
 import { addDays, daysLeft, membershipState, todayIST } from "@/lib/membership";
 import { requireOwner } from "@/lib/owner";
 import { prisma } from "@/lib/prisma";
 import { isAdminConfigured } from "@/lib/supabase/admin";
+import { getHistory } from "@/lib/tracking";
+import { ActiveToggle } from "../../active-toggle";
 import { AccessPanel } from "../../access-panel";
 import { deleteMember } from "../actions";
 import { MemberForm } from "../member-form";
@@ -35,7 +48,7 @@ export default async function MemberPage({
     .catch(() => null); // invalid uuid -> not found
   if (!member) notFound();
 
-  const [trainers, plans] = await Promise.all([
+  const [trainers, plans, history] = await Promise.all([
     prisma.profile.findMany({
       where: { gymId, role: "TRAINER" },
       orderBy: { fullName: "asc" },
@@ -45,6 +58,7 @@ export default async function MemberPage({
       where: { gymId, isActive: true },
       orderBy: { durationMonths: "asc" },
     }),
+    getHistory(member.id, todayIST(), 90),
   ]);
 
   const today = todayIST();
@@ -64,7 +78,12 @@ export default async function MemberPage({
     <div className="grid gap-8">
       <PageHeader
         title={member.fullName}
-        description={`Member since ${formatDate(member.createdAt)}`}
+        description={
+          <span className="flex items-center gap-2">
+            Member since {formatDate(member.createdAt)}
+            {!member.isActive && <Badge variant="outline">Inactive</Badge>}
+          </span>
+        }
         backHref="/owner/members"
         backLabel="All members"
         actions={
@@ -92,6 +111,11 @@ export default async function MemberPage({
           </CardContent>
         </Card>
         <div className="grid gap-6">
+          <ActiveToggle
+            profileId={member.id}
+            isActive={member.isActive}
+            kind="member"
+          />
           <MembershipPanel
             memberId={member.id}
             state={state}
@@ -121,6 +145,38 @@ export default async function MemberPage({
           />
         </div>
       </div>
+
+      <section className="grid gap-4" aria-labelledby="journey">
+        <h2 id="journey" className="text-2xl">
+          Fitness journey
+        </h2>
+        <div className="grid items-start gap-6 lg:grid-cols-[1fr_400px]">
+          <ClientProgress history={history} goals={effectiveGoals(member)} />
+          <div className="grid gap-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Daily goals</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <GoalsForm
+                  memberId={member.id}
+                  custom={member}
+                  suggested={suggestedGoals(member)}
+                />
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle>Note to member</CardTitle>
+                <CardDescription>Shows on their Today screen.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <CoachNoteForm memberId={member.id} note={member.coachNote} />
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
