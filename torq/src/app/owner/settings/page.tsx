@@ -1,0 +1,47 @@
+import type { Metadata } from "next";
+
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { PageHeader } from "@/components/page-header";
+import { requireOwner } from "@/lib/owner";
+import { GymForm, OwnerProfileForm } from "./forms";
+
+export const metadata: Metadata = { title: "Settings · Torq" };
+
+export default async function SettingsPage() {
+  const { owner } = await requireOwner();
+  return (
+    <div className="stagger grid gap-6">
+      <PageHeader
+        title="Settings"
+        description="Your gym's details and your own profile."
+      />
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle>Gym details</CardTitle>
+            <CardDescription>
+              Shown to your trainers and members.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <GymForm gym={owner.gym!} />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Your profile</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <OwnerProfileForm me={owner} />
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}

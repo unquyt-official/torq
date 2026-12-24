@@ -8,6 +8,7 @@ import {
   Home,
   LineChart,
   Salad,
+  Settings,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -23,6 +24,7 @@ const ICONS = {
   food: Salad,
   progress: LineChart,
   workout: Dumbbell,
+  settings: Settings,
 } satisfies Record<string, LucideIcon>;
 
 export type NavItem = { href: string; label: string; icon: keyof typeof ICONS };

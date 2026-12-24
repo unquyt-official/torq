@@ -5,6 +5,7 @@ const NAV: NavItem[] = [
   { href: "/owner/members", label: "Members", icon: "members" },
   { href: "/owner/trainers", label: "Trainers", icon: "trainers" },
   { href: "/owner/plans", label: "Plans", icon: "plans" },
+  { href: "/owner/settings", label: "Settings", icon: "settings" },
 ];
 
 export default function OwnerLayout({

@@ -18,6 +18,7 @@ import { Avatar } from "@/components/avatar";
 import { Badge } from "@/components/ui/badge";
 import { MembershipBadge } from "@/components/membership-badge";
 import { NativeSelect } from "@/components/native-select";
+import { EditLink } from "@/components/edit-link";
 import { PageHeader } from "@/components/page-header";
 import { formatDate } from "@/lib/labels";
 import {
@@ -186,6 +187,9 @@ export default async function MembersPage({
                     Trainer
                   </TableHead>
                   <TableHead className="hidden sm:table-cell">Login</TableHead>
+                  <TableHead className="text-right">
+                    <span className="sr-only">Actions</span>
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -236,6 +240,12 @@ export default async function MembersPage({
                       </TableCell>
                       <TableCell className="hidden sm:table-cell">
                         {m.userId ? "Yes" : "No"}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <EditLink
+                          href={`/owner/members/${m.id}`}
+                          label={`Edit ${m.fullName}`}
+                        />
                       </TableCell>
                     </TableRow>
                   );

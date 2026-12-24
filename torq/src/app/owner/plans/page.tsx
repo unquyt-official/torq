@@ -11,6 +11,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { EditLink } from "@/components/edit-link";
 import { PageHeader } from "@/components/page-header";
 import { formatInr } from "@/lib/labels";
 import { requireOwner } from "@/lib/owner";
@@ -48,6 +49,9 @@ export default async function PlansPage() {
                     <TableHead>Duration</TableHead>
                     <TableHead className="text-right">Price</TableHead>
                     <TableHead className="text-right">Used by</TableHead>
+                    <TableHead className="text-right">
+                      <span className="sr-only">Actions</span>
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -74,6 +78,12 @@ export default async function PlansPage() {
                       </TableCell>
                       <TableCell className="text-right">
                         {p._count.memberships}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <EditLink
+                          href={`/owner/plans/${p.id}`}
+                          label={`Edit ${p.name} plan`}
+                        />
                       </TableCell>
                     </TableRow>
                   ))}

@@ -11,6 +11,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { EditLink } from "@/components/edit-link";
 import { PageHeader } from "@/components/page-header";
 import { requireOwner } from "@/lib/owner";
 import { prisma } from "@/lib/prisma";
@@ -47,6 +48,9 @@ export default async function TrainersPage() {
                     <TableHead>Phone</TableHead>
                     <TableHead className="text-right">Clients</TableHead>
                     <TableHead className="text-right">Login</TableHead>
+                    <TableHead className="text-right">
+                      <span className="sr-only">Actions</span>
+                    </TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -75,6 +79,12 @@ export default async function TrainersPage() {
                         ) : (
                           <Badge variant="outline">No</Badge>
                         )}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <EditLink
+                          href={`/owner/trainers/${t.id}`}
+                          label={`Edit ${t.fullName}`}
+                        />
                       </TableCell>
                     </TableRow>
                   ))}
