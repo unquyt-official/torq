@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ConfirmDelete } from "@/components/confirm-delete";
+import { RatingSummary } from "@/components/rating-summary";
 import { PageHeader } from "@/components/page-header";
 import { requireOwner } from "@/lib/owner";
 import { prisma } from "@/lib/prisma";
@@ -79,6 +80,7 @@ export default async function TrainerPage({
             isActive={trainer.isActive}
             kind="trainer"
           />
+          <RatingSummary trainerId={trainer.id} />
           <AccessPanel
             profileId={trainer.id}
             hasLogin={Boolean(trainer.userId)}

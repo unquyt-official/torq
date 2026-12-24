@@ -13,6 +13,8 @@ import { PageHeader } from "@/components/page-header";
 import { requireOwner } from "@/lib/owner";
 import { PasswordForm } from "@/app/account/password-form";
 import { GymForm, OwnerProfileForm } from "./forms";
+import { ReferralSettingsForm } from "./referral-form";
+import { tiersOf } from "@/lib/referrals";
 
 export const metadata: Metadata = { title: "Settings · Torq" };
 
@@ -65,6 +67,24 @@ export default async function SettingsPage() {
           </CardContent>
         </Card>
       </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>Referral program</CardTitle>
+          <CardDescription>
+            Let well-rated trainers bring in new members with a discount. Only
+            the best single discount ever applies.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ReferralSettingsForm
+            enabled={owner.gym!.referralEnabled}
+            minClients={owner.gym!.referralMinClients}
+            tiers={tiersOf(owner.gym!)}
+            rewardType={owner.gym!.trainerRewardType}
+            rewardValue={owner.gym!.trainerRewardValue}
+          />
+        </CardContent>
+      </Card>
     </div>
   );
 }

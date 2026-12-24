@@ -19,13 +19,14 @@ import { prisma } from "@/lib/prisma";
 import { deleteOffer } from "./actions";
 import { OfferForm } from "./offer-form";
 import { ShareBox } from "./share-box";
+import { ReferralList } from "./referral-list";
 
 export const metadata: Metadata = { title: "Offers · Torq" };
 
 export default async function OffersPage() {
   const { owner, gymId } = await requireOwner();
   const today = todayIST();
-  const [offers, plans, used] = await Promise.all([
+  const [offers, plans, used, referrals] = await Promise.all([
     prisma.offer.findMany({ where: { gymId }, orderBy: [{ endsOn: "desc" }] }),
     prisma.membershipPlan.findMany({
       where: { gymId, isActive: true },
@@ -36,6 +37,12 @@ export default async function OffersPage() {
       by: ["offerId"],
       where: { gymId, offerId: { not: null } },
       _count: true,
+    }),
+    prisma.referral.findMany({
+      where: { gymId },
+      orderBy: { createdAt: "desc" },
+      take: 50,
+      include: { trainer: { select: { fullName: true } } },
     }),
   ]);
   const usedBy = new Map(used.map((u) => [u.offerId, u._count]));
@@ -134,6 +141,30 @@ export default async function OffersPage() {
           </CardContent>
         </Card>
       </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>Trainer referrals</CardTitle>
+          <CardDescription>
+            {owner.gym!.referralEnabled
+              ? "Apply a pending referral when you add the person's membership."
+              : "The referral program is off. Turn it on in Settings."}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ReferralList
+            rows={referrals.map((r) => ({
+              id: r.id,
+              who: `${r.name} (${r.phone})`,
+              trainer: r.trainer.fullName,
+              deal: `${r.discountPct === 100 ? "FREE" : `${r.discountPct}% off`} ${plans.find((p) => p.id === r.planId)?.name ?? "plan"}`,
+              status: r.status,
+              reward: r.trainerRewardInr,
+              paid: r.rewardPaid,
+              date: formatDate(r.createdAt),
+            }))}
+          />
+        </CardContent>
+      </Card>
     </div>
   );
 }

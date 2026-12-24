@@ -25,6 +25,7 @@ import {
   weekdayOf,
 } from "@/lib/workouts";
 import { WorkoutSession } from "./workout-session";
+import { RateTrainer } from "@/components/star-rating";
 
 export const metadata: Metadata = { title: "Workout · Torq" };
 
@@ -87,6 +88,18 @@ export default async function WorkoutPage({
     );
   }
 
+  const planRating = member.trainerId
+    ? await prisma.trainerRating.findUnique({
+        where: {
+          memberId_trainerId_target: {
+            memberId: member.id,
+            trainerId: member.trainerId,
+            target: "WORKOUT_PLAN",
+          },
+        },
+        select: { stars: true, comment: true },
+      })
+    : null;
   const sp = await searchParams;
   const asked = Number(sp.day);
   const selectedWd = plan.days.some((d) => d.weekday === asked)
@@ -250,6 +263,18 @@ export default async function WorkoutPage({
                 {nextDay.title}
               </Link>
             )}
+          </CardContent>
+        </Card>
+      )}
+
+      {member.trainerId && (
+        <Card>
+          <CardContent>
+            <RateTrainer
+              target="WORKOUT_PLAN"
+              label="Rate this workout plan"
+              initial={planRating}
+            />
           </CardContent>
         </Card>
       )}

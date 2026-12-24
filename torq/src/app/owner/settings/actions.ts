@@ -6,6 +6,7 @@ import { z } from "zod";
 import {
   fieldErrors,
   isUniqueViolation,
+  optionalNumber,
   optionalPhone,
   optionalText,
   type FormState,
@@ -19,6 +20,7 @@ const gymSchema = z.object({
   city: optionalText(60),
   phone: optionalPhone(),
   address: optionalText(200),
+  graceDays: optionalNumber(3, 5, "Grace period"), // missing = keep current
 });
 
 export async function saveGym(
@@ -28,7 +30,7 @@ export async function saveGym(
   const { gymId } = await requireOwner();
   const parsed = gymSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return fieldErrors(parsed.error);
-  const { name, city, phone, address } = parsed.data;
+  const { name, city, phone, address, graceDays } = parsed.data;
   await prisma.gym.update({
     where: { id: gymId },
     data: {
@@ -36,6 +38,7 @@ export async function saveGym(
       city: city ?? null,
       phone: phone ?? null,
       address: address ?? null,
+      ...(graceDays != null && { graceDays: Math.round(graceDays) }),
     },
   });
   revalidatePath("/", "layout"); // gym name shows in every header
@@ -73,4 +76,80 @@ export async function saveOwnerProfile(
     email !== owner.email ? await syncLoginEmail(owner.userId, email) : null;
   revalidatePath("/", "layout");
   return warning ? { error: warning } : { success: "Your profile is saved." };
+}
+
+// ---------- Referral program ----------
+
+const tierSchema = z
+  .object({
+    minRating: z.coerce.number().min(0).max(5),
+    maxRating: z.coerce.number().min(0).max(5),
+    minPct: z.coerce.number().int().min(1).max(100),
+    maxPct: z.coerce.number().int().min(1).max(100),
+    planMonths: z
+      .array(z.coerce.number().int())
+      .min(1, "Pick at least one plan length"),
+    freePerYear: z.coerce.number().int().min(0).max(12).optional(),
+  })
+  .refine(
+    (t) => t.maxRating >= t.minRating && t.maxPct >= t.minPct,
+    "Min must not exceed max",
+  );
+
+export async function saveReferralSettings(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const { gymId } = await requireOwner();
+  const tiers = [];
+  for (let i = 0; i < 4; i++) {
+    const t = tierSchema.safeParse({
+      minRating: formData.get(`t${i}_minRating`),
+      maxRating: formData.get(`t${i}_maxRating`),
+      minPct: formData.get(`t${i}_minPct`),
+      maxPct: formData.get(`t${i}_maxPct`),
+      planMonths: formData.getAll(`t${i}_months`),
+      freePerYear: formData.get(`t${i}_free`) || undefined,
+    });
+    if (!t.success)
+      return { error: `Tier ${i + 1}: ${t.error.issues[0]?.message}` };
+    tiers.push(t.data);
+  }
+  const rest = z
+    .object({
+      minClients: z.coerce.number().int().min(0).max(100),
+      rewardType: z.enum(["NONE", "PERCENT", "FIXED"]),
+      rewardValue: z.coerce.number().int().min(0).max(100000),
+    })
+    .safeParse(Object.fromEntries(formData));
+  if (!rest.success)
+    return { error: rest.error.issues[0]?.message ?? "Check the settings." };
+  if (rest.data.rewardType === "PERCENT" && rest.data.rewardValue > 100)
+    return { error: "Reward % can't exceed 100." };
+  await prisma.gym.update({
+    where: { id: gymId },
+    data: {
+      referralEnabled: formData.get("enabled") === "on",
+      referralMinClients: rest.data.minClients,
+      referralTiers: tiers,
+      trainerRewardType: rest.data.rewardType,
+      trainerRewardValue: rest.data.rewardValue,
+    },
+  });
+  revalidatePath("/", "layout");
+  return {
+    success:
+      formData.get("enabled") === "on"
+        ? "Referral program is ON for your trainers."
+        : "Referral settings saved (program is off).",
+  };
+}
+
+export async function markRewardPaid(id: string) {
+  const { gymId } = await requireOwner();
+  await prisma.referral.updateMany({
+    where: { id: z.uuid().parse(id), gymId, status: "USED" },
+    data: { rewardPaid: true },
+  });
+  revalidatePath("/owner/offers");
 }

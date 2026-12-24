@@ -14,6 +14,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Avatar } from "@/components/avatar";
 import { MiniBar } from "@/components/charts/mini-bar";
 import { ContactButtons } from "@/components/contact-buttons";
+import { RatingSummary } from "@/components/rating-summary";
 import { StatCard } from "@/components/stat-card";
 import { requireProfile } from "@/lib/auth";
 import { effectiveGoals } from "@/lib/goals";
@@ -90,6 +91,8 @@ export default async function TrainerHome() {
           hint={`Quiet ${QUIET_DAYS}+ days`}
         />
       </div>
+
+      <RatingSummary trainerId={trainer.id} title="Your rating" />
 
       {rows.length === 0 ? (
         <Card>

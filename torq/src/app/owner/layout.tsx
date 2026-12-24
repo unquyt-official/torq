@@ -6,6 +6,7 @@ const NAV: NavItem[] = [
   { href: "/owner/trainers", label: "Trainers", icon: "trainers" },
   { href: "/owner/plans", label: "Plans", icon: "plans" },
   { href: "/owner/offers", label: "Offers", icon: "offers" },
+  { href: "/owner/reminders", label: "Reminders", icon: "reminders" },
   { href: "/owner/settings", label: "Settings", icon: "settings" },
 ];
 

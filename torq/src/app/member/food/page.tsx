@@ -12,6 +12,7 @@ import { prisma } from "@/lib/prisma";
 import { DeleteFoodButton } from "./delete-food-button";
 import { FoodLogger } from "./food-logger";
 import { MealPlanToday } from "./meal-plan-today";
+import { RateTrainer } from "@/components/star-rating";
 
 export const metadata: Metadata = { title: "Food · Torq" };
 
@@ -24,6 +25,18 @@ export default async function FoodPage() {
     }),
     getMealPlan(member.id),
   ]);
+  const mealRating = member.trainerId
+    ? await prisma.trainerRating.findUnique({
+        where: {
+          memberId_trainerId_target: {
+            memberId: member.id,
+            trainerId: member.trainerId,
+            target: "MEAL_PLAN",
+          },
+        },
+        select: { stars: true, comment: true },
+      })
+    : null;
   const eatenItems = new Set(entries.map((e) => e.planItemId).filter(Boolean));
   const goals = effectiveGoals(member);
   const calories = entries.reduce((s, e) => s + e.calories, 0);
@@ -78,6 +91,17 @@ export default async function FoodPage() {
             eaten: eatenItems.has(i.id),
           }))}
         />
+      )}
+      {plan && member.trainerId && (
+        <Card>
+          <CardContent>
+            <RateTrainer
+              target="MEAL_PLAN"
+              label="Rate this meal plan"
+              initial={mealRating}
+            />
+          </CardContent>
+        </Card>
       )}
 
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_400px]">

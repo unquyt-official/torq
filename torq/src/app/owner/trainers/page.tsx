@@ -12,6 +12,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { EditLink } from "@/components/edit-link";
+import { StarsBadge } from "@/components/star-rating";
+import { trainerRatings } from "@/lib/ratings";
 import { PageHeader } from "@/components/page-header";
 import { requireOwner } from "@/lib/owner";
 import { prisma } from "@/lib/prisma";
@@ -26,6 +28,7 @@ export default async function TrainersPage() {
     orderBy: { fullName: "asc" },
     include: { _count: { select: { clients: true } } },
   });
+  const ratings = await trainerRatings(trainers.map((t) => t.id));
 
   return (
     <div className="grid gap-8">
@@ -46,6 +49,7 @@ export default async function TrainersPage() {
                   <TableRow>
                     <TableHead>Name</TableHead>
                     <TableHead>Phone</TableHead>
+                    <TableHead>Rating</TableHead>
                     <TableHead className="text-right">Clients</TableHead>
                     <TableHead className="text-right">Login</TableHead>
                     <TableHead className="text-right">
@@ -70,6 +74,12 @@ export default async function TrainersPage() {
                         )}
                       </TableCell>
                       <TableCell>{t.phone ?? "—"}</TableCell>
+                      <TableCell>
+                        <StarsBadge
+                          avg={ratings.get(t.id)?.avg ?? 0}
+                          count={ratings.get(t.id)?.count ?? 0}
+                        />
+                      </TableCell>
                       <TableCell className="text-right">
                         {t._count.clients}
                       </TableCell>

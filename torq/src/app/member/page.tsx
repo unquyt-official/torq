@@ -24,6 +24,8 @@ import { daysLeft, membershipState, todayIST } from "@/lib/membership";
 import { prisma } from "@/lib/prisma";
 import { getHistory, streak } from "@/lib/tracking";
 import { getActivePlan, weekdayOf } from "@/lib/workouts";
+import { trainerRating } from "@/lib/ratings";
+import { RateTrainer, StarsBadge } from "@/components/star-rating";
 import { QuickLog } from "./quick-log";
 
 export const metadata: Metadata = { title: "Today · Torq" };
@@ -68,6 +70,15 @@ export default async function MemberToday() {
     getActivePlan(member.id),
   ]);
 
+  const [myRatings, trainerAvg] = trainer
+    ? await Promise.all([
+        prisma.trainerRating.findMany({
+          where: { memberId: member.id, trainerId: trainer.id },
+        }),
+        trainerRating(trainer.id),
+      ])
+    : [[], null];
+  const mine = (t: string) => myRatings.find((r) => r.target === t) ?? null;
   const goals = effectiveGoals(member);
   const t = history[history.length - 1];
   const days = streak(history);
@@ -292,11 +303,22 @@ export default async function MemberToday() {
                       <p className="text-muted-foreground text-sm">
                         Here to help: message anytime
                       </p>
+                      {trainerAvg && (
+                        <StarsBadge
+                          avg={trainerAvg.avg}
+                          count={trainerAvg.count}
+                        />
+                      )}
                     </div>
                   </div>
                   <ContactButtons
                     phone={trainer.phone}
                     message={`Hi ${trainer.fullName.split(" ")[0]}, it's ${firstName} from ${member.gym?.name ?? "the gym"}.`}
+                  />
+                  <RateTrainer
+                    target="COACHING"
+                    label="Rate their coaching"
+                    initial={mine("COACHING")}
                   />
                 </div>
               ) : (

@@ -2,12 +2,14 @@
 
 import { FormField } from "@/components/form-field";
 import { FormStatus } from "@/components/form-status";
+import { SelectField } from "@/components/select-field";
 import { SubmitButton } from "@/components/submit-button";
 import { useFormAction } from "@/hooks/use-form-action";
 import type { FormState } from "@/lib/forms";
 import { saveGym, saveOwnerProfile } from "./actions";
 
 type Gym = {
+  graceDays: number;
   name: string;
   city: string | null;
   phone: string | null;
@@ -47,6 +49,16 @@ export function GymForm({ gym }: { gym: Gym }) {
         name="address"
         defaultValue={gym.address ?? ""}
         errors={fe?.address}
+      />
+      <SelectField
+        label="Grace period after membership expiry"
+        name="graceDays"
+        defaultValue={String(gym.graceDays)}
+        options={[3, 4, 5].map((d) => ({
+          value: String(d),
+          label: `${d} days, then deactivate`,
+        }))}
+        errors={fe?.graceDays}
       />
       <FormStatus state={state} />
       <SubmitButton pending={pending} className="w-fit">

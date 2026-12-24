@@ -9,6 +9,7 @@ import {
   EXPIRING_SOON_DAYS,
   todayIST,
 } from "@/lib/membership";
+import { runGymSweep } from "@/lib/membership-sweep";
 import { prisma } from "@/lib/prisma";
 import { getHistory, getHistoryMany, lastActive, streak } from "@/lib/tracking";
 
@@ -238,6 +239,7 @@ export async function runDailyChecks(person: Person) {
   }
 
   if (person.role === "OWNER" || person.role === "PLATFORM_ADMIN") {
+    await runGymSweep(gymId);
     const ending = await prisma.membership.count({
       where: {
         gymId,
