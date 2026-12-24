@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Avatar } from "@/components/avatar";
+import { PhotoUpload } from "@/app/account/photo-upload";
 import { notFound } from "next/navigation";
 
 import {
@@ -18,6 +20,7 @@ import { MealCard } from "@/app/coach/meal-card";
 import { PlanCard } from "@/app/coach/plan-card";
 import { effectiveGoals, suggestedGoals } from "@/lib/goals";
 import { formatDate, formatInr, toDateInput } from "@/lib/labels";
+import { offerLabel } from "@/lib/pricing";
 import { addDays, daysLeft, membershipState, todayIST } from "@/lib/membership";
 import { requireOwner } from "@/lib/owner";
 import { prisma } from "@/lib/prisma";
@@ -50,7 +53,7 @@ export default async function MemberPage({
     .catch(() => null); // invalid uuid -> not found
   if (!member) notFound();
 
-  const [trainers, plans, history] = await Promise.all([
+  const [trainers, plans, history, offers, referrals] = await Promise.all([
     prisma.profile.findMany({
       where: { gymId, role: "TRAINER" },
       orderBy: { fullName: "asc" },
@@ -61,6 +64,20 @@ export default async function MemberPage({
       orderBy: { durationMonths: "asc" },
     }),
     getHistory(member.id, todayIST(), 90),
+    prisma.offer.findMany({
+      where: {
+        gymId,
+        isActive: true,
+        startsOn: { lte: todayIST() },
+        endsOn: { gte: todayIST() },
+      },
+      orderBy: { endsOn: "asc" },
+    }),
+    prisma.referral.findMany({
+      where: { gymId, status: "PENDING" },
+      include: { trainer: { select: { fullName: true } } },
+      orderBy: { createdAt: "desc" },
+    }),
   ]);
 
   const today = todayIST();
@@ -103,6 +120,19 @@ export default async function MemberPage({
             <CardTitle>Profile</CardTitle>
           </CardHeader>
           <CardContent>
+            <div className="mb-5">
+              <PhotoUpload
+                profileId={member.id}
+                hasPhoto={Boolean(member.photoUpdatedAt)}
+                preview={
+                  <Avatar
+                    name={member.fullName}
+                    photo={member}
+                    className="size-16 text-lg"
+                  />
+                }
+              />
+            </div>
             <MemberForm
               member={member}
               trainers={trainers.map((t) => ({
@@ -126,11 +156,29 @@ export default async function MemberPage({
             plans={plans.map((p) => ({
               value: p.id,
               label: `${p.name} · ${formatInr(p.priceInr)}`,
+              priceInr: p.priceInr,
+            }))}
+            offers={offers.map((o) => ({
+              id: o.id,
+              label: offerLabel(o),
+              type: o.discountType as "PCT" | "FLAT",
+              value: o.discountValue,
+              planIds: o.planIds,
+            }))}
+            referrals={referrals.map((r) => ({
+              id: r.id,
+              label: `${r.name} (${r.phone}) · ${r.discountPct === 100 ? "FREE" : `${r.discountPct}%`} · by ${r.trainer.fullName}`,
+              planId: r.planId,
+              pct: r.discountPct,
             }))}
             history={member.memberships.map((m) => ({
               id: m.id,
               planName: m.plan.name,
-              price: formatInr(m.plan.priceInr),
+              price:
+                m.pricePaidInr != null && m.discountInr > 0
+                  ? `${formatInr(m.pricePaidInr)} (was ${formatInr(m.listPriceInr ?? m.plan.priceInr)})`
+                  : formatInr(m.pricePaidInr ?? m.plan.priceInr),
+              note: m.discountNote,
               start: formatDate(m.startDate),
               end: formatDate(m.endDate),
               status: m.status,

@@ -14,6 +14,8 @@ import { MiniBar } from "@/components/charts/mini-bar";
 import { NativeSelect } from "@/components/native-select";
 import { FOOD_PRESETS, MEALS, suitsDiet } from "@/lib/foods";
 import {
+  comboItems,
+  MEAL_COMBOS,
   MEAL_TEMPLATES,
   presetItem,
   r1,
@@ -255,10 +257,14 @@ export function MealPlanEditor({
                 <FoodPicker
                   diet={diet}
                   onClose={() => setAdding(null)}
-                  onAdd={(item) => {
-                    setItems((l) => [...l, { ...item, meal: m.value }]);
+                  onAdd={(added) => {
+                    const list = Array.isArray(added) ? added : [added];
+                    setItems((l) => [
+                      ...l,
+                      ...list.map((x) => ({ ...x, meal: m.value })),
+                    ]);
                     toast.success(
-                      `${item.name} added to ${m.label.toLowerCase()}`,
+                      `${list.length > 1 ? `Combo (${list.length} foods)` : list[0].name} added to ${m.label.toLowerCase()}`,
                     );
                   }}
                 />
@@ -313,9 +319,11 @@ function FoodPicker({
   onClose,
 }: {
   diet: string | null;
-  onAdd: (item: MealItemInput) => void;
+  /** One food, or several at once (a combo). */
+  onAdd: (item: MealItemInput | MealItemInput[]) => void;
   onClose: () => void;
 }) {
+  const [tab, setTab] = useState<"foods" | "combos">("foods");
   const [q, setQ] = useState("");
   const [portions, setPortions] = useState(1);
   const [allFoods, setAllFoods] = useState(false);
@@ -330,8 +338,83 @@ function FoodPicker({
     [q, allFoods, diet],
   );
 
+  const tabs = (
+    <div
+      className="bg-card grid w-fit grid-cols-2 gap-1 rounded-lg border p-1 text-sm"
+      role="tablist"
+      aria-label="Add"
+    >
+      {(["foods", "combos"] as const).map((t) => (
+        <button
+          key={t}
+          type="button"
+          role="tab"
+          aria-selected={tab === t}
+          onClick={() => setTab(t)}
+          className={cn(
+            "rounded-md px-3 py-1 font-medium capitalize",
+            tab === t ? "bg-primary text-primary-foreground" : "hover:bg-muted",
+          )}
+        >
+          {t}
+        </button>
+      ))}
+    </div>
+  );
+
+  if (tab === "combos")
+    return (
+      <div className="bg-muted/40 grid gap-3 rounded-2xl border p-3">
+        <div className="flex items-center justify-between gap-2">
+          {tabs}
+          <Button
+            size="icon"
+            variant="ghost"
+            aria-label="Close"
+            onClick={onClose}
+          >
+            <X />
+          </Button>
+        </div>
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {MEAL_COMBOS.filter(
+            (c) => allFoods || !diet || c.diet.includes(diet),
+          ).map((c) => {
+            const its = comboItems(c.name, "BREAKFAST");
+            const t = totals(its);
+            return (
+              <li key={c.name}>
+                <button
+                  type="button"
+                  onClick={() => onAdd(its)}
+                  className="hover:bg-card flex w-full items-start gap-2 rounded-xl border p-3 text-left transition-colors"
+                >
+                  <span className="text-xl" aria-hidden>
+                    {c.emoji}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold">
+                      {c.name}
+                    </span>
+                    <span className="text-muted-foreground block text-xs">
+                      {its.map((x) => x.name).join(" + ")}
+                    </span>
+                    <span className="text-muted-foreground block text-xs">
+                      {t.calories} kcal · {Math.round(t.proteinG)} g protein
+                    </span>
+                  </span>
+                  <Plus className="text-primary size-4 shrink-0" />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    );
+
   return (
     <div className="bg-muted/40 grid gap-3 rounded-2xl border p-3">
+      {tabs}
       <div className="flex items-center gap-2">
         <div className="relative flex-1">
           <Search className="text-muted-foreground absolute top-1/2 left-2.5 size-4 -translate-y-1/2" />

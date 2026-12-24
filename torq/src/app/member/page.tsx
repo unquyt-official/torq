@@ -52,7 +52,12 @@ export default async function MemberToday() {
     member.trainerId
       ? prisma.profile.findUnique({
           where: { id: member.trainerId },
-          select: { fullName: true, phone: true },
+          select: {
+            id: true,
+            fullName: true,
+            phone: true,
+            photoUpdatedAt: true,
+          },
         })
       : null,
     prisma.membership.findFirst({
@@ -281,7 +286,7 @@ export default async function MemberToday() {
               {trainer ? (
                 <div className="grid gap-3">
                   <div className="flex items-center gap-3">
-                    <Avatar name={trainer.fullName} />
+                    <Avatar name={trainer.fullName} photo={trainer} />
                     <div>
                       <p className="font-medium">{trainer.fullName}</p>
                       <p className="text-muted-foreground text-sm">

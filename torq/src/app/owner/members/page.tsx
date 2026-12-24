@@ -97,6 +97,7 @@ export default async function MembersPage({
         phone: true,
         userId: true,
         isActive: true,
+        photoUpdatedAt: true,
         trainer: { select: { fullName: true } },
         memberships: {
           where: { status: "ACTIVE" },
@@ -202,7 +203,11 @@ export default async function MembersPage({
                     >
                       <TableCell>
                         <div className="flex items-center gap-3">
-                          <Avatar name={m.fullName} className="size-9" />
+                          <Avatar
+                            name={m.fullName}
+                            photo={m}
+                            className="size-9"
+                          />
                           <div className="min-w-0">
                             <Link
                               href={`/owner/members/${m.id}`}

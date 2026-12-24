@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import type { FormState } from "@/lib/forms";
 import { requireOwner } from "@/lib/owner";
+import { todayIST } from "@/lib/membership";
 import { prisma } from "@/lib/prisma";
 
 /**
@@ -24,6 +25,20 @@ export async function setActive(
   });
   if (!person) return { error: "Not found." };
 
+  // A member deactivated for non-payment comes back only after renewing.
+  if (active && person.role === "MEMBER") {
+    const current = await prisma.membership.count({
+      where: {
+        memberId: person.id,
+        status: "ACTIVE",
+        endDate: { gte: todayIST() },
+      },
+    });
+    if (!current)
+      return {
+        error: `Renew ${person.fullName.split(" ")[0]}'s membership first (add one above), then reactivate.`,
+      };
+  }
   await prisma.profile.update({
     where: { id: person.id },
     data: { isActive: active },

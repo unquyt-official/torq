@@ -194,3 +194,97 @@ export function templateItems(key: string): MealItemInput[] {
     ? t.items.map(([meal, name, n]) => presetItem(meal, name, n ?? 1))
     : [];
 }
+
+/** Combo meals: several foods added in one tap. Built from the food list. */
+export const MEAL_COMBOS: {
+  name: string;
+  emoji: string;
+  diet: string[];
+  items: [string, number?][];
+}[] = [
+  {
+    name: "Dal chawal",
+    emoji: "🍛",
+    diet: ["VEG", "VEGAN", "JAIN", "EGGETARIAN", "NON_VEG"],
+    items: [["Dal (toor / moong)"], ["Rice (cooked)"], ["Green salad"]],
+  },
+  {
+    name: "Roti sabzi dal",
+    emoji: "🫓",
+    diet: ["VEG", "EGGETARIAN", "NON_VEG"],
+    items: [["Roti / chapati", 2], ["Mixed sabzi"], ["Dal (toor / moong)"]],
+  },
+  {
+    name: "Rajma chawal",
+    emoji: "🍛",
+    diet: ["VEG", "VEGAN", "EGGETARIAN", "NON_VEG"],
+    items: [["Rajma"], ["Rice (cooked)"], ["Curd / dahi"]],
+  },
+  {
+    name: "Idli sambar",
+    emoji: "⚪",
+    diet: ["VEG", "VEGAN", "EGGETARIAN", "NON_VEG"],
+    items: [["Idli", 1.5], ["Sambar"], ["Coconut chutney"]],
+  },
+  {
+    name: "Paneer thali",
+    emoji: "🧀",
+    diet: ["VEG", "EGGETARIAN", "NON_VEG"],
+    items: [
+      ["Palak paneer"],
+      ["Roti / chapati", 2],
+      ["Jeera rice", 0.5],
+      ["Raita"],
+    ],
+  },
+  {
+    name: "Jain thali",
+    emoji: "🍽️",
+    diet: ["JAIN", "VEG"],
+    items: [
+      ["Phulka (no ghee)", 2],
+      ["Dal (toor / moong)"],
+      ["Bhindi sabzi"],
+      ["Curd / dahi"],
+    ],
+  },
+  {
+    name: "Protein shake",
+    emoji: "💪",
+    diet: ["VEG", "JAIN", "EGGETARIAN", "NON_VEG"],
+    items: [["Whey protein"], ["Banana"], ["Peanut butter"], ["Milk (toned)"]],
+  },
+  {
+    name: "Egg toast breakfast",
+    emoji: "🍳",
+    diet: ["EGGETARIAN", "NON_VEG"],
+    items: [["Omelette"], ["Brown bread"], ["Milk (toned)"]],
+  },
+  {
+    name: "Chicken rice bowl",
+    emoji: "🍗",
+    diet: ["NON_VEG"],
+    items: [
+      ["Chicken breast (grilled)", 1.5],
+      ["Brown rice (cooked)"],
+      ["Green salad"],
+    ],
+  },
+  {
+    name: "Fish curry rice",
+    emoji: "🐟",
+    diet: ["NON_VEG"],
+    items: [["Fish curry"], ["Rice (cooked)"], ["Green salad"]],
+  },
+  {
+    name: "Sprouts & chaas",
+    emoji: "🌱",
+    diet: ["VEG", "JAIN", "EGGETARIAN", "NON_VEG"],
+    items: [["Sprouts salad"], ["Buttermilk / chaas"]],
+  },
+];
+
+export function comboItems(name: string, meal: MealType): MealItemInput[] {
+  const c = MEAL_COMBOS.find((x) => x.name === name);
+  return c ? c.items.map(([food, n]) => presetItem(meal, food, n ?? 1)) : [];
+}

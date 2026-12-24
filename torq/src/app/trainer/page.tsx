@@ -109,7 +109,7 @@ export default async function TrainerHome() {
                     href={`/trainer/clients/${c.id}`}
                     className="group flex items-center gap-3"
                   >
-                    <Avatar name={c.fullName} className="size-11" />
+                    <Avatar name={c.fullName} photo={c} className="size-11" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-semibold group-hover:underline">
                         {c.fullName}

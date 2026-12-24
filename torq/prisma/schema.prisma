@@ -83,6 +83,17 @@ model Gym {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  // Fees: days after expiry before a member is deactivated (owner picks 3-5)
+  graceDays Int       @default(3)
+  sweptOn   DateTime? @db.Date // day the daily membership sweep last ran
+
+  // Referral program (owner opt-in)
+  referralEnabled    Boolean @default(false)
+  referralMinClients Int     @default(5)
+  referralTiers      Json? // null = defaults (see lib/referrals.ts)
+  trainerRewardType  String  @default("NONE") // NONE | PERCENT | FIXED
+  trainerRewardValue Int     @default(0) // % of first payment, or ₹
+
   profiles        Profile[]
   membershipPlans MembershipPlan[]
   memberships     Membership[]
@@ -93,6 +104,10 @@ model Gym {
   exercises       Exercise[]
   workoutPlans    WorkoutPlan[]
   workoutLogs     WorkoutLog[]
+  offers          Offer[]
+  referrals       Referral[]
+  ratings         TrainerRating[]
+  whatsapps       WhatsAppMessage[]
 }
 
 model Profile {
@@ -126,6 +141,9 @@ model Profile {
   // Day the daily notification check last ran for this person (once per day)
   notifiedOn DateTime? @db.Date
 
+  // Bumped on every photo upload; used to cache-bust /api/photo/<id>?v=...
+  photoUpdatedAt DateTime?
+
   // Latest note from the trainer, shown on the member's home screen
   coachNote   String?
   coachNoteAt DateTime?
@@ -135,13 +153,19 @@ model Profile {
   trainer   Profile?  @relation("TrainerClients", fields: [trainerId], references: [id])
   clients   Profile[] @relation("TrainerClients")
 
-  gym           Gym?           @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  gym           Gym?              @relation(fields: [gymId], references: [id], onDelete: Cascade)
   memberships   Membership[]
   dailyLogs     DailyLog[]
   foodEntries   FoodEntry[]
   mealPlan      MealPlan?
+  photo         ProfilePhoto?
+  ratingsGiven  TrainerRating[]   @relation("RatingMember")
+  ratingsGot    TrainerRating[]   @relation("RatingTrainer")
+  referralsMade Referral[]        @relation("ReferralTrainer")
+  referredBy    Referral?         @relation("ReferralMember")
+  whatsapps     WhatsAppMessage[]
   notifications Notification[]
-  workoutPlans  WorkoutPlan[]  @relation("PlanMember")
+  workoutPlans  WorkoutPlan[]     @relation("PlanMember")
   workoutLogs   WorkoutLog[]
 
   @@unique([gymId, email])
@@ -175,9 +199,19 @@ model Membership {
   status    MembershipStatus @default(ACTIVE)
   createdAt DateTime         @default(now())
 
-  gym    Gym            @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  member Profile        @relation(fields: [memberId], references: [id], onDelete: Cascade)
-  plan   MembershipPlan @relation(fields: [planId], references: [id])
+  // Pricing at the time of sale
+  listPriceInr Int?
+  discountInr  Int     @default(0)
+  pricePaidInr Int?
+  discountNote String? // "Diwali offer 20%", "Referral by Ravi (45%)", "Owner discount"
+  offerId      String? @db.Uuid
+  referralId   String? @unique @db.Uuid
+
+  gym      Gym            @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  member   Profile        @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  plan     MembershipPlan @relation(fields: [planId], references: [id])
+  offer    Offer?         @relation(fields: [offerId], references: [id], onDelete: SetNull)
+  referral Referral?      @relation(fields: [referralId], references: [id], onDelete: SetNull)
 
   @@index([gymId, status])
   @@index([memberId, status, endDate])
@@ -390,4 +424,100 @@ model SetLog {
 
   @@unique([logId, exerciseId, setNumber])
   @@index([exerciseId])
+}
+
+/// A profile photo (kept out of Profile so lists never load image bytes).
+model ProfilePhoto {
+  profileId String   @id @db.Uuid
+  data      Bytes
+  mime      String
+  updatedAt DateTime @updatedAt
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+}
+
+/// Festive / promotional offer: % or flat ₹ off, for a date range.
+model Offer {
+  id            String   @id @default(uuid()) @db.Uuid
+  gymId         String   @db.Uuid
+  name          String // "Diwali Dhamaka"
+  description   String?
+  discountType  String // PCT | FLAT
+  discountValue Int
+  planIds       String[] @db.Uuid // empty = all plans
+  startsOn      DateTime @db.Date
+  endsOn        DateTime @db.Date
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+
+  gym         Gym          @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  memberships Membership[]
+
+  @@index([gymId, endsOn])
+}
+
+/// A trainer's referral of a prospective member, with an approved discount.
+model Referral {
+  id               String   @id @default(uuid()) @db.Uuid
+  gymId            String   @db.Uuid
+  trainerId        String   @db.Uuid
+  name             String
+  phone            String
+  planId           String   @db.Uuid // the plan the discount is for
+  discountPct      Int // 100 = free
+  status           String   @default("PENDING") // PENDING | USED | CANCELLED
+  memberId         String?  @unique @db.Uuid // once they join
+  trainerRewardInr Int?
+  rewardPaid       Boolean  @default(false)
+  createdAt        DateTime @default(now())
+
+  gym        Gym         @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  trainer    Profile     @relation("ReferralTrainer", fields: [trainerId], references: [id], onDelete: Cascade)
+  member     Profile?    @relation("ReferralMember", fields: [memberId], references: [id], onDelete: SetNull)
+  membership Membership?
+
+  @@index([gymId, status])
+  @@index([trainerId])
+}
+
+/// A member's rating of what their trainer gives them.
+model TrainerRating {
+  id        String   @id @default(uuid()) @db.Uuid
+  gymId     String   @db.Uuid
+  trainerId String   @db.Uuid
+  memberId  String   @db.Uuid
+  target    String // COACHING | WORKOUT_PLAN | MEAL_PLAN
+  stars     Int
+  comment   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  gym     Gym     @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  trainer Profile @relation("RatingTrainer", fields: [trainerId], references: [id], onDelete: Cascade)
+  member  Profile @relation("RatingMember", fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@unique([memberId, trainerId, target]) // one rating per thing; re-rating updates it
+  @@index([trainerId])
+}
+
+/// Outgoing WhatsApp message: sent automatically (Business API) or queued
+/// for the owner to send with one tap.
+model WhatsAppMessage {
+  id        String    @id @default(uuid()) @db.Uuid
+  gymId     String    @db.Uuid
+  memberId  String    @db.Uuid
+  kind      String // FEE_DUE | EXPIRED | DEACTIVATED
+  phone     String
+  body      String
+  key       String // dedupe: one message per member per event
+  status    String    @default("QUEUED") // QUEUED | SENT | FAILED | MANUAL
+  error     String?
+  sentAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  gym    Gym     @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  member Profile @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@unique([memberId, key])
+  @@index([gymId, status])
 }

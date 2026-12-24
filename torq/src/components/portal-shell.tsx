@@ -121,6 +121,7 @@ async function UserMenu() {
         </span>
         <Avatar
           name={profile.fullName}
+          photo={profile}
           className="ring-header-foreground/15 size-9 ring-2"
         />
       </Link>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import {
@@ -18,6 +18,9 @@ import { SelectField } from "@/components/select-field";
 import { SubmitButton } from "@/components/submit-button";
 import type { FormState } from "@/lib/forms";
 import type { MembershipState } from "@/lib/membership";
+import { bestDiscount, type DiscountCandidate } from "@/lib/pricing";
+import { NativeSelect } from "@/components/native-select";
+import { Input } from "@/components/ui/input";
 import { addMembership, cancelMembership } from "./actions";
 
 export type MembershipRow = {
@@ -27,7 +30,25 @@ export type MembershipRow = {
   end: string; // formatted
   status: "ACTIVE" | "EXPIRED" | "FROZEN" | "CANCELLED";
   price: string;
+  note: string | null;
 };
+
+export type PlanOption = { value: string; label: string; priceInr: number };
+export type OfferOption = {
+  id: string;
+  label: string;
+  type: "PCT" | "FLAT";
+  value: number;
+  planIds: string[];
+};
+export type ReferralOption = {
+  id: string;
+  label: string;
+  planId: string;
+  pct: number;
+};
+
+const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
 export function MembershipPanel({
   memberId,
@@ -35,17 +56,57 @@ export function MembershipPanel({
   summary,
   history,
   plans,
+  offers,
+  referrals,
   nextStart,
 }: {
   memberId: string;
   state: MembershipState;
   summary: string;
   history: MembershipRow[];
-  plans: { value: string; label: string }[];
+  plans: PlanOption[];
+  offers: OfferOption[];
+  referrals: ReferralOption[];
   /** "YYYY-MM-DD": today, or the day after the current membership ends. */
   nextStart: string;
 }) {
   const [addState, onAdd, adding] = useFormAction<FormState>(addMembership, {});
+  // Live price preview (the server recomputes; best single discount applies).
+  const [planId, setPlanId] = useState("");
+  const [offerId, setOfferId] = useState("");
+  const [referralId, setReferralId] = useState("");
+  const [manualType, setManualType] = useState<"PCT" | "FLAT">("PCT");
+  const [manualValue, setManualValue] = useState("");
+  const plan = plans.find((p) => p.value === planId);
+  const planOffers = offers.filter(
+    (o) => !o.planIds.length || o.planIds.includes(planId),
+  );
+  const planReferrals = referrals.filter((r) => r.planId === planId);
+  const candidates: DiscountCandidate[] = [];
+  const o = planOffers.find((x) => x.id === offerId);
+  if (o)
+    candidates.push({
+      source: "OFFER",
+      type: o.type,
+      value: o.value,
+      note: o.label,
+    });
+  const r = planReferrals.find((x) => x.id === referralId);
+  if (r)
+    candidates.push({
+      source: "REFERRAL",
+      type: "PCT",
+      value: r.pct,
+      note: r.label,
+    });
+  if (Number(manualValue) > 0)
+    candidates.push({
+      source: "MANUAL",
+      type: manualType,
+      value: Number(manualValue),
+      note: "Your discount",
+    });
+  const preview = plan ? bestDiscount(plan.priceInr, candidates) : null;
   const [cancelState, cancel] = useActionState<FormState, FormData>(
     cancelMembership,
     {},
@@ -74,6 +135,12 @@ export function MembershipPanel({
               }
               options={plans}
               required
+              value={planId}
+              onChange={(e) => {
+                setPlanId(e.target.value);
+                setOfferId("");
+                setReferralId("");
+              }}
               errors={addState.fieldErrors?.planId}
             />
             <FormField
@@ -86,6 +153,92 @@ export function MembershipPanel({
               errors={addState.fieldErrors?.startDate}
             />
           </div>
+          {plan && (
+            <div className="bg-muted/40 grid gap-3 rounded-xl border p-3">
+              <p className="text-sm font-medium">Discount (optional)</p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <SelectField
+                  label="Festive offer"
+                  name="offerId"
+                  placeholder={
+                    planOffers.length ? "No offer" : "No offers running"
+                  }
+                  options={planOffers.map((x) => ({
+                    value: x.id,
+                    label: x.label,
+                  }))}
+                  value={offerId}
+                  onChange={(e) => setOfferId(e.target.value)}
+                  errors={addState.fieldErrors?.offerId}
+                />
+                <SelectField
+                  label="Trainer referral"
+                  name="referralId"
+                  placeholder={
+                    planReferrals.length
+                      ? "No referral"
+                      : "No referrals for this plan"
+                  }
+                  options={planReferrals.map((x) => ({
+                    value: x.id,
+                    label: x.label,
+                  }))}
+                  value={referralId}
+                  onChange={(e) => setReferralId(e.target.value)}
+                  errors={addState.fieldErrors?.referralId}
+                />
+              </div>
+              <div className="grid gap-1.5">
+                <span className="text-sm font-medium">Your own discount</span>
+                <div className="flex gap-2">
+                  <Input
+                    name="manualValue"
+                    type="number"
+                    inputMode="numeric"
+                    min={0}
+                    placeholder="0"
+                    value={manualValue}
+                    onChange={(e) => setManualValue(e.target.value)}
+                    aria-label="Discount amount"
+                  />
+                  <NativeSelect
+                    name="manualType"
+                    value={manualType}
+                    className="w-24"
+                    onChange={(e) =>
+                      setManualType(e.target.value as "PCT" | "FLAT")
+                    }
+                    aria-label="Discount type"
+                    options={[
+                      { value: "PCT", label: "%" },
+                      { value: "FLAT", label: "₹" },
+                    ]}
+                  />
+                </div>
+              </div>
+              {preview && (
+                <p className="text-sm" aria-live="polite">
+                  List {inr(plan.priceInr)}
+                  {preview.discountInr > 0 && (
+                    <>
+                      {" "}
+                      ·{" "}
+                      <span className="text-primary">
+                        −{inr(preview.discountInr)}
+                      </span>
+                    </>
+                  )}
+                  {" · "}
+                  <b>Pays {inr(preview.pricePaidInr)}</b>
+                  {candidates.length > 1 && preview.applied && (
+                    <span className="text-muted-foreground block text-xs">
+                      Best single discount applies: {preview.applied.note}
+                    </span>
+                  )}
+                </p>
+              )}
+            </div>
+          )}
           <FormStatus state={addState} />
           <SubmitButton
             disabled={!plans.length}
@@ -113,6 +266,7 @@ export function MembershipPanel({
                         · {m.price}
                       </span>
                     </p>
+                    {m.note && <p className="text-primary text-xs">{m.note}</p>}
                     <p className="text-muted-foreground">
                       {m.start} → {m.end}
                     </p>

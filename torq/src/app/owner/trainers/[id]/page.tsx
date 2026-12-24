@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Avatar } from "@/components/avatar";
+import { PhotoUpload } from "@/app/account/photo-upload";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -55,6 +57,19 @@ export default async function TrainerPage({
             <CardTitle>Details</CardTitle>
           </CardHeader>
           <CardContent>
+            <div className="mb-5">
+              <PhotoUpload
+                profileId={trainer.id}
+                hasPhoto={Boolean(trainer.photoUpdatedAt)}
+                preview={
+                  <Avatar
+                    name={trainer.fullName}
+                    photo={trainer}
+                    className="size-16 text-lg"
+                  />
+                }
+              />
+            </div>
             <TrainerForm trainer={trainer} />
           </CardContent>
         </Card>

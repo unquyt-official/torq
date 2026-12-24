@@ -1,3 +1,5 @@
+import { Avatar } from "@/components/avatar";
+import { PhotoUpload } from "@/app/account/photo-upload";
 import {
   Card,
   CardContent,
@@ -28,6 +30,18 @@ export async function AccountPage() {
             <CardDescription>Your email is also your login.</CardDescription>
           </CardHeader>
           <CardContent>
+            <div className="mb-5">
+              <PhotoUpload
+                hasPhoto={Boolean(me.photoUpdatedAt)}
+                preview={
+                  <Avatar
+                    name={me.fullName}
+                    photo={me}
+                    className="size-16 text-lg"
+                  />
+                }
+              />
+            </div>
             {me.role === "MEMBER" ? (
               <MemberForm member={me} action={saveMyProfile} />
             ) : (

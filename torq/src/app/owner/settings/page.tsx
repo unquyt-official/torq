@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Avatar } from "@/components/avatar";
+import { PhotoUpload } from "@/app/account/photo-upload";
 
 import {
   Card,
@@ -39,6 +41,18 @@ export default async function SettingsPage() {
             <CardTitle>Your profile</CardTitle>
           </CardHeader>
           <CardContent>
+            <div className="mb-5">
+              <PhotoUpload
+                hasPhoto={Boolean(owner.photoUpdatedAt)}
+                preview={
+                  <Avatar
+                    name={owner.fullName}
+                    photo={owner}
+                    className="size-16 text-lg"
+                  />
+                }
+              />
+            </div>
             <OwnerProfileForm me={owner} />
           </CardContent>
         </Card>

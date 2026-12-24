@@ -70,7 +70,7 @@ export default async function ClientPage({
       <Card>
         <CardContent className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <Avatar name={client.fullName} className="size-12" />
+            <Avatar name={client.fullName} photo={client} className="size-12" />
             <div>
               <p className="font-medium">{client.phone ?? "No phone number"}</p>
               {client.healthNotes && (

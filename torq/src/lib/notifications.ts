@@ -27,7 +27,10 @@ export type NotificationKind =
   | "workout_plan"
   | "pr"
   | "client_pr"
-  | "meal_plan";
+  | "meal_plan"
+  | "referral_joined"
+  | "rating"
+  | "deactivated";
 
 type NewNotification = {
   recipientId: string;
