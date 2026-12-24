@@ -56,7 +56,7 @@ export function AccessPanel(props: Props) {
         <CardTitle className="flex items-center gap-2">
           Portal access
           {hasLogin ? (
-            <Badge className="border-transparent bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300">
+            <Badge className="bg-primary/15 text-primary border-transparent">
               Can log in
             </Badge>
           ) : (
@@ -71,7 +71,7 @@ export function AccessPanel(props: Props) {
       </CardHeader>
       <CardContent className="grid gap-4">
         {!configured && (
-          <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+          <p className="bg-accent text-accent-foreground rounded-lg p-3 text-sm">
             Logins are not set up yet. Add <code>SUPABASE_SECRET_KEY</code> to
             your <code>.env</code> file.
           </p>

@@ -25,10 +25,7 @@ export function ContactButtons({
         href={wa}
         target="_blank"
         rel="noopener noreferrer"
-        className={cn(
-          buttonVariants({ size }),
-          "bg-[#25D366] text-white hover:bg-[#1ebe5b]",
-        )}
+        className={buttonVariants({ size })}
       >
         <MessageCircle /> WhatsApp
       </a>

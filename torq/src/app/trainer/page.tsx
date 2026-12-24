@@ -66,7 +66,7 @@ export default async function TrainerHome() {
   const attention = rows.filter((r) => r.needsAttention).length;
 
   return (
-    <div className="grid gap-6">
+    <div className="stagger grid gap-6">
       <div>
         <h1 className="text-3xl">Hi {trainer.fullName.split(" ")[0]} 👋</h1>
         <p className="text-muted-foreground">
@@ -75,29 +75,18 @@ export default async function TrainerHome() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard icon={Users} label="Clients" value={clients.length} />
         <StatCard
-          icon={Users}
-          label="Clients"
-          value={clients.length}
-          tone="sky"
-        />
-        <StatCard
+          featured
           icon={CheckCircle2}
           label="Logged today"
           value={loggedToday}
-          tone="emerald"
         />
-        <StatCard
-          icon={Dumbbell}
-          label="Worked out today"
-          value={workedOut}
-          tone="violet"
-        />
+        <StatCard icon={Dumbbell} label="Worked out today" value={workedOut} />
         <StatCard
           icon={AlertTriangle}
           label="Need a nudge"
           value={attention}
-          tone="amber"
           hint={`Quiet ${QUIET_DAYS}+ days`}
         />
       </div>
@@ -113,7 +102,7 @@ export default async function TrainerHome() {
           {rows.map(({ c, t, goals, streak: s, needsAttention, quietFor }) => (
             <li key={c.id}>
               <Card
-                className={`h-full transition-shadow hover:shadow-md ${needsAttention ? "border-amber-300 dark:border-amber-800" : ""}`}
+                className={`h-full transition-shadow hover:shadow-md ${needsAttention ? "border-primary/50" : ""}`}
               >
                 <CardContent className="grid gap-4">
                   <Link
@@ -136,17 +125,16 @@ export default async function TrainerHome() {
                   <div className="flex flex-wrap gap-1.5">
                     {s > 0 && (
                       <Badge variant="secondary" className="gap-1">
-                        <Flame className="size-3 text-orange-500" /> {s}-day
-                        streak
+                        <Flame className="text-chart-1 size-3" /> {s}-day streak
                       </Badge>
                     )}
                     {t.workoutDone && (
-                      <Badge className="border-transparent bg-emerald-100 text-emerald-800">
+                      <Badge className="bg-primary text-primary-foreground border-transparent">
                         💪 Worked out
                       </Badge>
                     )}
                     {needsAttention && (
-                      <Badge className="border-transparent bg-amber-100 text-amber-900">
+                      <Badge className="border-primary/50 text-primary border-dashed bg-transparent">
                         {quietFor === null
                           ? "Never logged"
                           : `Quiet ${quietFor} days`}
@@ -164,27 +152,27 @@ export default async function TrainerHome() {
                       label="Calories"
                       value={t.calories}
                       goal={goals.calories}
-                      barClass="bg-orange-500"
+                      barClass="bg-chart-1"
                     />
                     <MiniBar
                       label="Protein"
                       value={t.proteinG}
                       goal={goals.proteinG}
                       unit=" g"
-                      barClass="bg-violet-500"
+                      barClass="bg-chart-3"
                     />
                     <MiniBar
                       label="Water"
                       value={t.waterMl}
                       goal={goals.waterMl}
                       unit=" ml"
-                      barClass="bg-sky-500"
+                      barClass="bg-chart-2"
                     />
                     <MiniBar
                       label="Steps"
                       value={t.steps}
                       goal={goals.steps}
-                      barClass="bg-emerald-500"
+                      barClass="bg-primary"
                     />
                   </div>
 

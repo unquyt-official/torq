@@ -72,6 +72,7 @@ model Gym {
   memberships     Membership[]
   dailyLogs       DailyLog[]
   foodEntries     FoodEntry[]
+  notifications   Notification[]
 }
 
 model Profile {
@@ -102,6 +103,9 @@ model Profile {
   waterGoalMl  Int?
   stepGoal     Int?
 
+  // Day the daily notification check last ran for this person (once per day)
+  notifiedOn DateTime? @db.Date
+
   // Latest note from the trainer, shown on the member's home screen
   coachNote   String?
   coachNoteAt DateTime?
@@ -111,10 +115,11 @@ model Profile {
   trainer   Profile?  @relation("TrainerClients", fields: [trainerId], references: [id])
   clients   Profile[] @relation("TrainerClients")
 
-  gym         Gym?         @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  memberships Membership[]
-  dailyLogs   DailyLog[]
-  foodEntries FoodEntry[]
+  gym           Gym?           @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  memberships   Membership[]
+  dailyLogs     DailyLog[]
+  foodEntries   FoodEntry[]
+  notifications Notification[]
 
   @@unique([gymId, email])
   @@index([gymId, role])
@@ -193,4 +198,24 @@ model FoodEntry {
   member Profile @relation(fields: [memberId], references: [id], onDelete: Cascade)
 
   @@index([memberId, date])
+}
+
+/// In-app notification for one person (member, trainer or owner).
+model Notification {
+  id          String    @id @default(uuid()) @db.Uuid
+  gymId       String    @db.Uuid
+  recipientId String    @db.Uuid
+  kind        String // e.g. "coach_note", "streak", "renewals_due" (drives the icon)
+  title       String
+  body        String?
+  href        String? // where tapping it goes
+  key         String? // dedupe key: the same key is only ever sent once per person
+  readAt      DateTime?
+  createdAt   DateTime  @default(now())
+
+  gym       Gym     @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  recipient Profile @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@unique([recipientId, key])
+  @@index([recipientId, createdAt])
 }

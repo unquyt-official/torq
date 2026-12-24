@@ -49,7 +49,7 @@ export function ClientProgress({
             value={t.calories}
             goal={goals.calories}
             unit="kcal"
-            className="text-orange-500"
+            className="text-chart-1"
             size={92}
           />
           <ProgressRing
@@ -57,7 +57,7 @@ export function ClientProgress({
             value={t.proteinG}
             goal={goals.proteinG}
             unit="g"
-            className="text-violet-500"
+            className="text-chart-3"
             size={92}
           />
           <ProgressRing
@@ -65,14 +65,14 @@ export function ClientProgress({
             value={t.waterMl}
             goal={goals.waterMl}
             unit="ml"
-            className="text-sky-500"
+            className="text-chart-2"
             size={92}
           />
           <ProgressRing
             label="Steps"
             value={t.steps}
             goal={goals.steps}
-            className="text-emerald-500"
+            className="text-chart-4"
             size={92}
           />
         </CardContent>

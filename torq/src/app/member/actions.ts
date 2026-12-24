@@ -1,12 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 
 import { requireProfile } from "@/lib/auth";
 import { FOOD_PRESETS } from "@/lib/foods";
 import { fieldErrors, optionalText, type FormState } from "@/lib/forms";
 import { todayIST } from "@/lib/membership";
+import { checkMemberWins } from "@/lib/notifications";
 import { prisma } from "@/lib/prisma";
 
 /** Every member action acts on the signed-in member's own data for today (IST). */
@@ -15,8 +17,10 @@ async function me() {
   return { memberId: member.id, gymId: member.gymId!, date: todayIST() };
 }
 
-function refresh() {
+/** Re-render the member's screens; then (after responding) look for wins to celebrate. */
+function refresh(memberId?: string) {
   revalidatePath("/member", "layout");
+  if (memberId) after(() => checkMemberWins(memberId));
 }
 
 async function upsertToday(data: {
@@ -45,25 +49,27 @@ export async function addWater(deltaMl: number) {
   });
   const waterMl = Math.max(0, Math.min(10000, (current?.waterMl ?? 0) + delta));
   await upsertToday({ waterMl });
-  refresh();
+  refresh(memberId);
   return waterMl;
 }
 
 export async function setSteps(steps: number) {
-  await upsertToday({
+  const row = await upsertToday({
     steps: z.number().int().min(0).max(100000).parse(steps),
   });
-  refresh();
+  refresh(row.memberId);
 }
 
 export async function setWorkoutDone(done: boolean) {
-  await upsertToday({ workoutDone: z.boolean().parse(done) });
-  refresh();
+  const row = await upsertToday({ workoutDone: z.boolean().parse(done) });
+  refresh(row.memberId);
 }
 
 export async function setEnergy(energy: number) {
-  await upsertToday({ energy: z.number().int().min(1).max(5).parse(energy) });
-  refresh();
+  const row = await upsertToday({
+    energy: z.number().int().min(1).max(5).parse(energy),
+  });
+  refresh(row.memberId);
 }
 
 // ---------- Weight ----------
@@ -86,7 +92,7 @@ export async function logWeight(
   await upsertToday({ weightKg });
   // Keep the profile's current weight in sync (used for goal suggestions).
   await prisma.profile.update({ where: { id: memberId }, data: { weightKg } });
-  refresh();
+  refresh(memberId);
   return { success: `Logged ${weightKg} kg for today.` };
 }
 
@@ -117,7 +123,7 @@ export async function addPresetFood(
       proteinG: Math.round(preset.proteinG * n * 10) / 10,
     },
   });
-  refresh();
+  refresh(memberId);
 }
 
 const customFoodSchema = z.object({
@@ -151,7 +157,7 @@ export async function addCustomFood(
       quantity: parsed.data.quantity ?? null,
     },
   });
-  refresh();
+  refresh(memberId);
   return { success: `Added ${parsed.data.name}.` };
 }
 

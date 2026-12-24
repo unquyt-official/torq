@@ -28,7 +28,7 @@ export function ActiveToggle({
             <span
               className={cn(
                 "size-2.5 rounded-full",
-                isActive ? "bg-emerald-500" : "bg-zinc-400",
+                isActive ? "bg-primary" : "bg-muted-foreground/40",
               )}
               aria-hidden
             />

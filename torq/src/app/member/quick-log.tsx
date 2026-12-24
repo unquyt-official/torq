@@ -6,6 +6,9 @@ import { Check, Droplets, Dumbbell, Footprints, Minus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { toast } from "sonner";
+
+import { celebrate } from "@/lib/celebrate";
 import { cn } from "@/lib/utils";
 import { addWater, setEnergy, setSteps, setWorkoutDone } from "./actions";
 
@@ -13,6 +16,7 @@ type Today = {
   waterMl: number;
   waterGoalMl: number;
   steps: number;
+  stepGoal: number;
   workoutDone: boolean;
   energy: number | null;
 };
@@ -37,11 +41,43 @@ export function QuickLog(props: Today) {
   );
   const [stepsDraft, setStepsDraft] = useState("");
 
-  const run = (patch: Partial<Today>, action: () => Promise<unknown>) =>
+  /** Celebrate the moments that matter: crossing a goal, finishing a workout. */
+  const cheer = (patch: Partial<Today>) => {
+    if (patch.workoutDone === true) {
+      celebrate();
+      toast.success("Workout logged! 💪", {
+        description: "+25 XP. Your future self says thanks.",
+      });
+    }
+    if (
+      patch.waterMl !== undefined &&
+      state.waterMl < state.waterGoalMl &&
+      patch.waterMl >= state.waterGoalMl
+    ) {
+      celebrate();
+      toast.success("Water goal smashed! 💧", {
+        description: "+15 XP. Hydration hero in the making.",
+      });
+    }
+    if (
+      patch.steps !== undefined &&
+      state.steps < state.stepGoal &&
+      patch.steps >= state.stepGoal
+    ) {
+      celebrate();
+      toast.success("Step goal reached! 👟", {
+        description: "+15 XP. Look at you go.",
+      });
+    }
+  };
+
+  const run = (patch: Partial<Today>, action: () => Promise<unknown>) => {
+    cheer(patch);
     startTransition(async () => {
       setOptimistic(patch);
       await action();
     });
+  };
 
   const glasses = Math.round(state.waterMl / 250);
   const goalGlasses = Math.round(state.waterGoalMl / 250);
@@ -64,14 +100,16 @@ export function QuickLog(props: Today) {
           className={cn(
             "flex items-center gap-4 rounded-xl border-2 p-4 text-left transition-all active:scale-[0.98]",
             state.workoutDone
-              ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-950"
+              ? "border-primary bg-primary/10"
               : "hover:border-primary hover:bg-primary/5 border-dashed",
           )}
         >
           <span
             className={cn(
               "flex size-12 items-center justify-center rounded-full transition-colors",
-              state.workoutDone ? "bg-emerald-500 text-white" : "bg-muted",
+              state.workoutDone
+                ? "bg-primary text-primary-foreground"
+                : "bg-muted",
             )}
           >
             {state.workoutDone ? (
@@ -98,7 +136,7 @@ export function QuickLog(props: Today) {
         <div className="grid gap-2">
           <div className="flex items-center justify-between">
             <span className="flex items-center gap-2 font-medium">
-              <Droplets className="size-4 text-sky-500" /> Water
+              <Droplets className="text-chart-2 size-4" /> Water
             </span>
             <span className="text-muted-foreground text-sm tabular-nums">
               {(state.waterMl / 1000).toFixed(2).replace(/\.?0+$/, "")} /{" "}
@@ -113,8 +151,8 @@ export function QuickLog(props: Today) {
                   className={cn(
                     "h-6 w-4 rounded-b-md border-2 border-t-0 transition-colors",
                     i < glasses
-                      ? "border-sky-500 bg-sky-400"
-                      : "border-sky-200 dark:border-sky-900",
+                      ? "border-chart-2 bg-chart-2"
+                      : "border-chart-2/30",
                   )}
                 />
               ),
@@ -123,7 +161,7 @@ export function QuickLog(props: Today) {
           <div className="flex gap-2">
             <Button
               size="lg"
-              className="flex-1 bg-sky-500 text-white hover:bg-sky-600"
+              className="flex-1"
               onClick={() =>
                 run({ waterMl: state.waterMl + 250 }, () => addWater(250))
               }
@@ -169,7 +207,7 @@ export function QuickLog(props: Today) {
         >
           <label htmlFor="steps" className="flex items-center justify-between">
             <span className="flex items-center gap-2 font-medium">
-              <Footprints className="size-4 text-emerald-500" /> Steps
+              <Footprints className="text-chart-4 size-4" /> Steps
             </span>
             <span className="text-muted-foreground text-sm tabular-nums">
               {state.steps.toLocaleString("en-IN")} today

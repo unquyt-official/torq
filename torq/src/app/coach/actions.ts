@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { requireProfile } from "@/lib/auth";
 import { fieldErrors, optionalNumber, type FormState } from "@/lib/forms";
+import { notify } from "@/lib/notifications";
 import { prisma } from "@/lib/prisma";
 
 /**
@@ -15,15 +16,19 @@ async function coachable(memberId: unknown) {
   const coach = await requireProfile(["TRAINER", "OWNER", "PLATFORM_ADMIN"]);
   const id = z.uuid().safeParse(memberId);
   if (!id.success || !coach.gymId) return null;
-  return prisma.profile.findFirst({
-    where: {
-      id: id.data,
-      gymId: coach.gymId,
-      role: "MEMBER",
-      ...(coach.role === "TRAINER" ? { trainerId: coach.id } : {}),
-    },
-    select: { id: true },
-  });
+  return prisma.profile
+    .findFirst({
+      where: {
+        id: id.data,
+        gymId: coach.gymId,
+        role: "MEMBER",
+        ...(coach.role === "TRAINER" ? { trainerId: coach.id } : {}),
+      },
+      select: { id: true, gymId: true },
+    })
+    .then((m) =>
+      m ? { ...m, coachName: coach.fullName.split(" ")[0] } : null,
+    );
 }
 
 function revalidateMember(id: string) {
@@ -58,6 +63,14 @@ export async function saveGoals(
       stepGoal: r(parsed.data.stepGoal),
     },
   });
+  await notify({
+    recipientId: member.id,
+    gymId: member.gymId!,
+    kind: "goals_updated",
+    title: "Your daily goals were updated 🎯",
+    body: `${member.coachName} tuned your targets. Check today's rings.`,
+    href: "/member",
+  });
   revalidateMember(member.id);
   return { success: "Goals saved. The member sees them right away." };
 }
@@ -79,6 +92,15 @@ export async function saveCoachNote(
     where: { id: member.id },
     data: { coachNote: note, coachNoteAt: note ? new Date() : null },
   });
+  if (note)
+    await notify({
+      recipientId: member.id,
+      gymId: member.gymId!,
+      kind: "coach_note",
+      title: `New note from ${member.coachName} 💬`,
+      body: note.length > 120 ? `${note.slice(0, 117)}…` : note,
+      href: "/member",
+    });
   revalidateMember(member.id);
   return {
     success: note ? "Note posted on their home screen." : "Note cleared.",

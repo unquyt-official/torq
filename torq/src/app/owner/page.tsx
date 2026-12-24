@@ -86,7 +86,7 @@ export default async function OwnerHome() {
   const setupDone = checklist.every((c) => c.done);
 
   return (
-    <div className="grid gap-8">
+    <div className="stagger grid gap-8">
       <div>
         <h1 className="text-3xl">Hi {owner.fullName.split(" ")[0]} 👋</h1>
         <p className="text-muted-foreground">
@@ -95,30 +95,19 @@ export default async function OwnerHome() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard icon={Users} label="Total members" value={members} />
         <StatCard
-          icon={Users}
-          label="Total members"
-          value={members}
-          tone="sky"
-        />
-        <StatCard
+          featured
           icon={CalendarCheck}
           label="Active members"
           value={activeMembers}
-          tone="emerald"
         />
         <StatCard
           icon={AlarmClock}
           label={`Expiring in ${EXPIRING_SOON_DAYS} days`}
           value={expiring.length}
-          tone="amber"
         />
-        <StatCard
-          icon={Dumbbell}
-          label="Trainers"
-          value={trainers}
-          tone="violet"
-        />
+        <StatCard icon={Dumbbell} label="Trainers" value={trainers} />
       </div>
 
       {!setupDone && (
@@ -190,7 +179,7 @@ export default async function OwnerHome() {
                         {m.member.phone && ` · ${m.member.phone}`}
                       </p>
                     </div>
-                    <Badge className="border-transparent bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-300">
+                    <Badge className="border-primary/50 text-primary border-dashed bg-transparent">
                       {left === 0
                         ? "Ends today"
                         : `${left} day${left === 1 ? "" : "s"} left`}

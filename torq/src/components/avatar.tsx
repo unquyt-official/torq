@@ -1,16 +1,16 @@
 import { cn } from "@/lib/utils";
 
+// Monochrome: different strengths of the theme colour, stable per name.
 const TONES = [
-  "bg-orange-100 text-orange-800",
-  "bg-sky-100 text-sky-800",
-  "bg-emerald-100 text-emerald-800",
-  "bg-violet-100 text-violet-800",
-  "bg-rose-100 text-rose-800",
-  "bg-amber-100 text-amber-900",
-  "bg-teal-100 text-teal-800",
+  "bg-primary/15 text-primary",
+  "bg-primary/25 text-foreground",
+  "bg-primary text-primary-foreground",
+  "bg-secondary text-secondary-foreground",
+  "bg-primary/40 text-foreground",
+  "bg-accent text-accent-foreground",
 ];
 
-/** Initials avatar with a stable colour per name. */
+/** Initials avatar with a stable shade per name. */
 export function Avatar({
   name,
   className,

@@ -70,7 +70,7 @@ function Pills({
               "flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium whitespace-nowrap transition-colors",
               active
                 ? "bg-primary text-primary-foreground shadow-sm"
-                : "text-white/70 hover:bg-white/10 hover:text-white",
+                : "text-header-foreground/70 hover:bg-header-foreground/10 hover:text-header-foreground",
             )}
           >
             <Icon className="size-4" /> {label}

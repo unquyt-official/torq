@@ -10,10 +10,7 @@ export function FormStatus({ state }: { state: FormState }) {
     );
   if (state.success)
     return (
-      <p
-        role="status"
-        className="text-sm font-medium text-green-700 dark:text-green-400"
-      >
+      <p role="status" className="text-primary text-sm font-medium">
         {state.success}
       </p>
     );

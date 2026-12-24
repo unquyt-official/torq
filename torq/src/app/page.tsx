@@ -10,6 +10,7 @@ import {
 
 import { buttonVariants } from "@/components/ui/button";
 import { Logo } from "@/components/logo";
+import { ThemePicker } from "@/components/theme-picker";
 import { Badge } from "@/components/ui/badge";
 import {
   Card,
@@ -53,10 +54,15 @@ const features = [
 
 export default function Home() {
   return (
-    <main className="flex flex-1 flex-col">
+    <main className="relative flex flex-1 flex-col overflow-hidden">
+      <div
+        aria-hidden
+        className="bg-primary/20 pointer-events-none absolute -top-40 left-1/2 size-[42rem] -translate-x-1/2 rounded-full blur-3xl"
+      />
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-5">
         <Logo className="text-3xl" />
-        <nav className="flex gap-2">
+        <nav className="flex items-center gap-2">
+          <ThemePicker className="hover:bg-muted" />
           <Link href="/login" className={buttonVariants({ variant: "ghost" })}>
             Log in
           </Link>

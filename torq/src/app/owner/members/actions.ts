@@ -20,6 +20,7 @@ import {
 import { deleteLogin, syncLoginEmail } from "@/lib/logins";
 import { membershipEndDate } from "@/lib/membership";
 import { requireOwner } from "@/lib/owner";
+import { notify } from "@/lib/notifications";
 import { prisma } from "@/lib/prisma";
 
 const memberSchema = z.object({
@@ -51,6 +52,22 @@ const memberSchema = z.object({
   planId: optionalUuid(),
   startDate: optionalDate(),
 });
+
+/** Tell a trainer they have a new client. */
+async function notifyNewClient(
+  gymId: string,
+  trainerId: string,
+  member: { id: string; fullName: string },
+) {
+  await notify({
+    recipientId: trainerId,
+    gymId,
+    kind: "new_client",
+    title: `New client: ${member.fullName} 👋`,
+    body: "Say hello and set their daily goals.",
+    href: `/trainer/clients/${member.id}`,
+  });
+}
 
 export async function saveMember(
   _prev: FormState,
@@ -91,6 +108,11 @@ export async function saveMember(
       });
       if (!existing) return { error: "Member not found." };
       await prisma.profile.update({ where: { id }, data });
+      if (data.trainerId && data.trainerId !== existing.trainerId)
+        await notifyNewClient(gymId, data.trainerId, {
+          id,
+          fullName: data.fullName,
+        });
       const warning =
         existing.email !== data.email
           ? await syncLoginEmail(existing.userId, data.email)
@@ -129,6 +151,7 @@ export async function saveMember(
       }
       return m;
     });
+    if (data.trainerId) await notifyNewClient(gymId, data.trainerId, member);
     revalidatePath("/owner/members");
     redirect(`/owner/members/${member.id}`);
   } catch (e) {

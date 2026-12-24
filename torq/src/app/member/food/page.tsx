@@ -25,7 +25,7 @@ export default async function FoodPage() {
   const left = goals.calories - calories;
 
   return (
-    <div className="grid gap-6">
+    <div className="stagger grid gap-6">
       <PageHeader
         title="Food diary"
         description={
@@ -41,14 +41,14 @@ export default async function FoodPage() {
             value={calories}
             goal={goals.calories}
             unit=" kcal"
-            barClass="bg-orange-500"
+            barClass="bg-chart-1"
           />
           <MiniBar
             label="Protein"
             value={protein}
             goal={goals.proteinG}
             unit=" g"
-            barClass="bg-violet-500"
+            barClass="bg-chart-3"
           />
         </CardContent>
       </Card>

@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useTransition } from "react";
 import { Minus, Plus, Search } from "lucide-react";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -38,6 +39,13 @@ export function FoodLogger({ defaultMeal }: { defaultMeal: string }) {
     startTransition(async () => {
       await addPresetFood(name, meal, servings);
       setJustAdded(name);
+      const f = FOOD_PRESETS.find((p) => p.name === name)!;
+      const mealLabel = MEALS.find(
+        (m) => m.value === meal,
+      )?.label.toLowerCase();
+      toast.success(`${f.emoji} ${name} added to ${mealLabel}`, {
+        description: `${Math.round(f.calories * servings)} kcal · ${Math.round(f.proteinG * servings)} g protein`,
+      });
       setTimeout(() => setJustAdded((n) => (n === name ? null : n)), 1500);
     });
 
@@ -126,8 +134,7 @@ export function FoodLogger({ defaultMeal }: { defaultMeal: string }) {
                 onClick={() => add(f.name)}
                 className={cn(
                   "hover:border-primary flex h-full w-full flex-col items-start gap-0.5 rounded-xl border p-3 text-left transition-all hover:shadow-sm active:scale-[0.97] disabled:opacity-60",
-                  justAdded === f.name &&
-                    "border-emerald-500 bg-emerald-50 dark:bg-emerald-950",
+                  justAdded === f.name && "border-primary bg-primary/10",
                 )}
               >
                 <span className="text-xl" aria-hidden>

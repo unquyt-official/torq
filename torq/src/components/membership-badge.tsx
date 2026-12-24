@@ -1,28 +1,27 @@
 import { Badge } from "@/components/ui/badge";
-import { cn } from "@/lib/utils";
 import type { MembershipState } from "@/lib/membership";
+import { cn } from "@/lib/utils";
 
 const STYLES: Record<MembershipState, { label: string; className: string }> = {
   active: {
     label: "Active",
-    className:
-      "bg-green-100 text-green-800 dark:bg-green-950 dark:text-green-300",
+    className: "bg-primary/15 text-primary border-transparent",
   },
   expiring: {
     label: "Expiring soon",
-    className:
-      "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-300",
+    className: "border-primary/50 bg-transparent text-primary border-dashed",
   },
   expired: {
     label: "Expired",
-    className: "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300",
+    className: "bg-destructive/12 text-destructive border-transparent",
   },
-  none: { label: "No plan", className: "bg-muted text-muted-foreground" },
+  none: {
+    label: "No plan",
+    className: "bg-muted text-muted-foreground border-transparent",
+  },
 };
 
 export function MembershipBadge({ state }: { state: MembershipState }) {
   const s = STYLES[state];
-  return (
-    <Badge className={cn("border-transparent", s.className)}>{s.label}</Badge>
-  );
+  return <Badge className={cn(s.className)}>{s.label}</Badge>;
 }

@@ -5,6 +5,8 @@ import { LogOut } from "lucide-react";
 import { logout } from "@/app/(auth)/actions";
 import { Avatar } from "@/components/avatar";
 import { Logo } from "@/components/logo";
+import { NotificationBell } from "@/components/notifications/bell";
+import { ThemePicker } from "@/components/theme-picker";
 import {
   NavLinks,
   NavLinksFallback,
@@ -34,23 +36,34 @@ export function PortalShell({
 }) {
   return (
     <div className="bg-muted/40 flex flex-1 flex-col">
-      <header className="sticky top-0 z-30 bg-zinc-950 text-white shadow-md">
+      <header className="bg-header text-header-foreground sticky top-0 z-30 shadow-md">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <div className="flex items-center gap-3">
             <Link href="/dashboard" aria-label="Torq home">
-              <Logo className="text-white" />
+              <Logo className="text-header-foreground" />
             </Link>
-            <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-medium text-white/80">
+            <span className="bg-header-foreground/10 text-header-foreground/80 rounded-full px-2.5 py-0.5 text-xs font-medium">
               {portalName}
             </span>
           </div>
-          <Suspense
-            fallback={
-              <div className="size-9 animate-pulse rounded-full bg-white/10" />
-            }
-          >
-            <UserMenu />
-          </Suspense>
+          {/* Top right: theme · notifications · you */}
+          <div className="flex items-center gap-1 sm:gap-2">
+            <ThemePicker />
+            <Suspense
+              fallback={
+                <div className="bg-header-foreground/10 size-9 animate-pulse rounded-full" />
+              }
+            >
+              <NotificationBell />
+            </Suspense>
+            <Suspense
+              fallback={
+                <div className="bg-header-foreground/10 size-9 animate-pulse rounded-full" />
+              }
+            >
+              <UserMenu />
+            </Suspense>
+          </div>
         </div>
         {/* The active-tab highlight reads the URL, so it streams in; the fallback shows the same tabs. */}
         <Suspense
@@ -85,18 +98,21 @@ async function UserMenu() {
   const profile = await getCurrentProfile();
   if (!profile) return null;
   return (
-    <div className="flex items-center gap-3">
-      <div className="hidden text-right sm:block">
+    <div className="flex items-center gap-2 pl-1">
+      <div className="hidden text-right lg:block">
         <p className="text-sm leading-tight font-medium">{profile.fullName}</p>
-        <p className="text-xs text-white/60">{profile.gym?.name}</p>
+        <p className="text-header-foreground/60 text-xs">{profile.gym?.name}</p>
       </div>
-      <Avatar name={profile.fullName} className="size-9 ring-2 ring-white/15" />
+      <Avatar
+        name={profile.fullName}
+        className="ring-header-foreground/15 size-9 ring-2"
+      />
       <form action={logout}>
         <button
           type="submit"
           aria-label="Log out"
           title="Log out"
-          className="rounded-full p-2 text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+          className="text-header-foreground/70 hover:bg-header-foreground/10 hover:text-header-foreground rounded-full p-2 transition-colors"
         >
           <LogOut className="size-4" />
         </button>

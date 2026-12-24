@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { Barlow, Barlow_Condensed, Geist_Mono } from "next/font/google";
+import { Toaster } from "sonner";
+
+import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
 
 // Body text: sporty but very readable on phones.
@@ -32,9 +35,28 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      data-accent="ember"
+      // The theme script changes class/data-accent before React hydrates.
+      suppressHydrationWarning
       className={`${barlow.variable} ${barlowCondensed.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col">{children}</body>
+      <head>
+        {/* Apply the saved theme before first paint (no flash of the wrong theme). */}
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
+      <body className="flex min-h-full flex-col">
+        {children}
+        <Toaster
+          position="top-center"
+          toastOptions={{
+            classNames: {
+              toast:
+                "!bg-popover !text-popover-foreground !border-border !rounded-xl !shadow-lg font-sans",
+              description: "!text-muted-foreground",
+            },
+          }}
+        />
+      </body>
     </html>
   );
 }

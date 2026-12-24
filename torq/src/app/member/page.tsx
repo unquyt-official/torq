@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Flame, MessageSquareQuote, Salad } from "lucide-react";
+import {
+  Flame,
+  MessageSquareQuote,
+  Quote,
+  Salad,
+  Sparkles,
+} from "lucide-react";
 
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,6 +14,7 @@ import { Avatar } from "@/components/avatar";
 import { ProgressRing } from "@/components/charts/progress-ring";
 import { ContactButtons } from "@/components/contact-buttons";
 import { MembershipBadge } from "@/components/membership-badge";
+import { computeLevel, quoteOfTheDay } from "@/lib/achievements";
 import { requireProfile } from "@/lib/auth";
 import { effectiveGoals } from "@/lib/goals";
 import { formatDate } from "@/lib/labels";
@@ -38,7 +45,7 @@ export default async function MemberToday() {
   const today = todayIST();
 
   const [history, trainer, membership] = await Promise.all([
-    getHistory(member.id, today, 60),
+    getHistory(member.id, today, 365),
     member.trainerId
       ? prisma.profile.findUnique({
           where: { id: member.trainerId },
@@ -55,6 +62,7 @@ export default async function MemberToday() {
   const goals = effectiveGoals(member);
   const t = history[history.length - 1];
   const days = streak(history);
+  const level = computeLevel(history, goals);
   const goalsDone = [
     t.calories >= goals.calories * 0.85,
     t.proteinG >= goals.proteinG * 0.9,
@@ -66,43 +74,79 @@ export default async function MemberToday() {
       ? "All goals smashed today. Legend! 🏆"
       : t.logged
         ? `${goalsDone} of 4 goals done. Keep going!`
-        : "Let's make today count. Start by logging a glass of water.";
+        : days > 0
+          ? `Don't break your ${days}-day streak. Log something today!`
+          : "Let's make today count. Start by logging a glass of water.";
   const msState = membershipState(membership?.endDate, today);
   const firstName = member.fullName.split(" ")[0];
 
   return (
-    <div className="grid gap-6">
+    <div className="stagger grid gap-6">
       {/* Hero */}
-      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-zinc-950 via-zinc-900 to-orange-950 p-6 text-white shadow-lg">
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[var(--hero-from)] to-[var(--hero-to)] p-6 text-white shadow-xl sm:p-8">
         <div
           aria-hidden
-          className="bg-primary/30 absolute -top-16 -right-16 size-56 rounded-full blur-3xl"
+          className="bg-primary/40 absolute -top-20 -right-16 size-64 rounded-full blur-3xl"
         />
-        <p className="relative text-sm text-white/60">
-          {today.toLocaleDateString("en-IN", {
-            timeZone: "UTC",
-            weekday: "long",
-            day: "numeric",
-            month: "long",
-          })}
-        </p>
-        <h1 className="relative mt-1 text-3xl sm:text-4xl">
-          {greeting()}, {firstName}!
-        </h1>
-        <p className="relative mt-2 text-white/80">{cheer}</p>
-        <div className="relative mt-4 flex flex-wrap gap-2">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-sm font-medium">
-            <Flame className="size-4 text-orange-400" />
-            {days > 0 ? `${days}-day streak` : "Start your streak today"}
-          </span>
-          {membership && (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-sm">
-              {membership.plan.name} ·{" "}
-              {msState === "expired"
-                ? "expired"
-                : `${daysLeft(membership.endDate, today)} days left`}
-            </span>
-          )}
+        <div
+          aria-hidden
+          className="bg-primary/20 absolute -bottom-24 -left-10 size-56 rounded-full blur-3xl"
+        />
+        <div className="relative grid gap-5 sm:grid-cols-[1fr_auto] sm:items-end">
+          <div>
+            <p className="text-sm text-white/60">
+              {today.toLocaleDateString("en-IN", {
+                timeZone: "UTC",
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+              })}
+            </p>
+            <h1 className="mt-1 text-3xl sm:text-5xl">
+              {greeting()}, {firstName}!
+            </h1>
+            <p className="mt-2 max-w-xl text-white/85">{cheer}</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1 text-sm font-medium backdrop-blur">
+                <Flame className="size-4 text-[var(--hero-accent)]" />
+                {days > 0 ? `${days}-day streak` : "Start your streak today"}
+              </span>
+              {membership && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1 text-sm backdrop-blur">
+                  {membership.plan.name} ·{" "}
+                  {msState === "expired"
+                    ? "expired"
+                    : `${daysLeft(membership.endDate, today)} days left`}
+                </span>
+              )}
+            </div>
+          </div>
+
+          {/* Level */}
+          <Link
+            href="/member/progress"
+            className="group grid min-w-56 gap-2 rounded-2xl bg-white/10 p-4 backdrop-blur transition-colors hover:bg-white/15"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <span className="flex items-center gap-2">
+                <Sparkles className="size-4 text-[var(--hero-accent)]" />
+                <span className="font-heading text-2xl font-bold">
+                  Level {level.level}
+                </span>
+              </span>
+              <span className="text-sm text-white/70">{level.title}</span>
+            </div>
+            <div className="h-2 overflow-hidden rounded-full bg-white/15">
+              <div
+                className="h-full rounded-full bg-[var(--hero-accent)] transition-[width] duration-700"
+                style={{ width: `${Math.round(level.progress * 100)}%` }}
+              />
+            </div>
+            <p className="text-xs text-white/65">
+              {level.xp.toLocaleString("en-IN")} XP ·{" "}
+              {level.toNext.toLocaleString("en-IN")} to Level {level.level + 1}
+            </p>
+          </Link>
         </div>
       </section>
 
@@ -120,27 +164,27 @@ export default async function MemberToday() {
             value={t.calories}
             goal={goals.calories}
             unit="kcal"
-            className="text-orange-500"
+            className="text-chart-1"
           />
           <ProgressRing
             label="Protein"
             value={t.proteinG}
             goal={goals.proteinG}
             unit="g"
-            className="text-violet-500"
+            className="text-chart-3"
           />
           <ProgressRing
             label="Water"
             value={t.waterMl}
             goal={goals.waterMl}
             unit="ml"
-            className="text-sky-500"
+            className="text-chart-2"
           />
           <ProgressRing
             label="Steps"
             value={t.steps}
             goal={goals.steps}
-            className="text-emerald-500"
+            className="text-chart-4"
           />
         </CardContent>
       </Card>
@@ -150,6 +194,7 @@ export default async function MemberToday() {
           waterMl={t.waterMl}
           waterGoalMl={goals.waterMl}
           steps={t.steps}
+          stepGoal={goals.steps}
           workoutDone={t.workoutDone}
           energy={t.energy}
         />
@@ -171,6 +216,23 @@ export default async function MemberToday() {
               </CardContent>
             </Card>
           )}
+
+          <Card className="bg-secondary/60">
+            <CardContent className="flex gap-3">
+              <Quote
+                className="text-primary size-5 shrink-0 rotate-180"
+                aria-hidden
+              />
+              <div>
+                <p className="font-heading text-lg leading-snug font-semibold">
+                  {quoteOfTheDay(today)}
+                </p>
+                <p className="text-muted-foreground mt-1 text-xs">
+                  Today&apos;s motivation
+                </p>
+              </div>
+            </CardContent>
+          </Card>
 
           <Card>
             <CardHeader>

@@ -72,9 +72,7 @@ export default async function ClientPage({
             <div>
               <p className="font-medium">{client.phone ?? "No phone number"}</p>
               {client.healthNotes && (
-                <p className="text-sm text-amber-800 dark:text-amber-300">
-                  ⚠ {client.healthNotes}
-                </p>
+                <p className="text-primary text-sm">⚠ {client.healthNotes}</p>
               )}
             </div>
           </div>
