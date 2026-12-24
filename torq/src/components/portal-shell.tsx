@@ -99,14 +99,31 @@ async function UserMenu() {
   if (!profile) return null;
   return (
     <div className="flex items-center gap-2 pl-1">
-      <div className="hidden text-right lg:block">
-        <p className="text-sm leading-tight font-medium">{profile.fullName}</p>
-        <p className="text-header-foreground/60 text-xs">{profile.gym?.name}</p>
-      </div>
-      <Avatar
-        name={profile.fullName}
-        className="ring-header-foreground/15 size-9 ring-2"
-      />
+      {/* Tap your name/avatar to edit your profile. */}
+      <Link
+        href={
+          profile.role === "MEMBER"
+            ? "/member/profile"
+            : profile.role === "TRAINER"
+              ? "/trainer/profile"
+              : "/owner/settings"
+        }
+        title="My profile"
+        className="flex items-center gap-2 rounded-full transition-opacity hover:opacity-85"
+      >
+        <span className="hidden text-right lg:block">
+          <span className="block text-sm leading-tight font-medium">
+            {profile.fullName}
+          </span>
+          <span className="text-header-foreground/60 block text-xs">
+            {profile.gym?.name}
+          </span>
+        </span>
+        <Avatar
+          name={profile.fullName}
+          className="ring-header-foreground/15 size-9 ring-2"
+        />
+      </Link>
       <form action={logout}>
         <button
           type="submit"

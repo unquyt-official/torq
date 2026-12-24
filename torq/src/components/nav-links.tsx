@@ -9,6 +9,7 @@ import {
   LineChart,
   Salad,
   Settings,
+  UserRound,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -25,6 +26,7 @@ const ICONS = {
   progress: LineChart,
   workout: Dumbbell,
   settings: Settings,
+  profile: UserRound,
 } satisfies Record<string, LucideIcon>;
 
 export type NavItem = { href: string; label: string; icon: keyof typeof ICONS };

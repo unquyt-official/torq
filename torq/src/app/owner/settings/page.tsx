@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/card";
 import { PageHeader } from "@/components/page-header";
 import { requireOwner } from "@/lib/owner";
+import { PasswordForm } from "@/app/account/password-form";
 import { GymForm, OwnerProfileForm } from "./forms";
 
 export const metadata: Metadata = { title: "Settings · Torq" };
@@ -39,6 +40,14 @@ export default async function SettingsPage() {
           </CardHeader>
           <CardContent>
             <OwnerProfileForm me={owner} />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Change password</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <PasswordForm />
           </CardContent>
         </Card>
       </div>

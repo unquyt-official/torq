@@ -39,15 +39,19 @@ export function MemberForm({
   trainers,
   plans,
   today,
+  action = saveMember,
 }: {
   member?: MemberFormValues;
-  trainers: Option[];
+  /** Omit to hide the trainer picker (members editing themselves). */
+  trainers?: Option[];
+  /** Server action the form submits to (defaults to the owner's save). */
+  action?: (prev: FormState, formData: FormData) => Promise<FormState>;
   /** Shown only when adding a new member. */
   plans?: Option[];
   /** "YYYY-MM-DD", default membership start date. */
   today?: string;
 }) {
-  const [state, onSubmit, pending] = useFormAction<FormState>(saveMember, {});
+  const [state, onSubmit, pending] = useFormAction<FormState>(action, {});
   const fe = state.fieldErrors;
   const isNew = !member;
 
@@ -147,18 +151,20 @@ export function MemberForm({
         </div>
       </Section>
 
-      <Section title="Coaching">
-        <SelectField
-          label="Trainer"
-          name="trainerId"
-          placeholder={
-            trainers.length ? "Not assigned" : "No trainers added yet"
-          }
-          options={trainers}
-          defaultValue={member?.trainerId ?? ""}
-          errors={fe?.trainerId}
-        />
-      </Section>
+      {trainers && (
+        <Section title="Coaching">
+          <SelectField
+            label="Trainer"
+            name="trainerId"
+            placeholder={
+              trainers.length ? "Not assigned" : "No trainers added yet"
+            }
+            options={trainers}
+            defaultValue={member?.trainerId ?? ""}
+            errors={fe?.trainerId}
+          />
+        </Section>
+      )}
 
       {isNew && plans && (
         <Section title="Membership (optional)">

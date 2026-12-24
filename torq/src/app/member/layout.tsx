@@ -5,6 +5,7 @@ const NAV: NavItem[] = [
   { href: "/member/workout", label: "Workout", icon: "workout" },
   { href: "/member/food", label: "Food", icon: "food" },
   { href: "/member/progress", label: "Progress", icon: "progress" },
+  { href: "/member/profile", label: "Profile", icon: "profile" },
 ];
 
 export default function MemberLayout({

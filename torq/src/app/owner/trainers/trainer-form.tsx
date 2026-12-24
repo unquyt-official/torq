@@ -14,8 +14,15 @@ type Trainer = {
   email: string | null;
 };
 
-export function TrainerForm({ trainer }: { trainer?: Trainer }) {
-  const [state, onSubmit, pending] = useFormAction<FormState>(saveTrainer, {});
+export function TrainerForm({
+  trainer,
+  action = saveTrainer,
+}: {
+  trainer?: Trainer;
+  /** Server action the form submits to (defaults to the owner's save). */
+  action?: (prev: FormState, formData: FormData) => Promise<FormState>;
+}) {
+  const [state, onSubmit, pending] = useFormAction<FormState>(action, {});
   const fe = state.fieldErrors;
   return (
     <form onSubmit={onSubmit} className="grid gap-4">
