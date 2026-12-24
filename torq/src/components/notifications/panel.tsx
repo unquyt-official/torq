@@ -8,6 +8,8 @@ import {
   BellOff,
   CalendarX,
   CheckCheck,
+  Dumbbell,
+  Medal,
   Flame,
   Hand,
   MessageSquareQuote,
@@ -50,6 +52,9 @@ const ICONS: Record<string, LucideIcon> = {
   membership_expired: CalendarX,
   renewals_digest: AlarmClock,
   quiet_clients: Users,
+  workout_plan: Dumbbell,
+  pr: Medal,
+  client_pr: Medal,
 };
 
 function timeAgo(iso: string): string {

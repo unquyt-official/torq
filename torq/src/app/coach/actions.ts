@@ -1,42 +1,11 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-import { requireProfile } from "@/lib/auth";
+import { coachable, revalidateMember } from "@/lib/coach";
 import { fieldErrors, optionalNumber, type FormState } from "@/lib/forms";
 import { notify } from "@/lib/notifications";
 import { prisma } from "@/lib/prisma";
-
-/**
- * Trainers may coach only their own assigned clients; owners any member of
- * their gym. Returns the member or null.
- */
-async function coachable(memberId: unknown) {
-  const coach = await requireProfile(["TRAINER", "OWNER", "PLATFORM_ADMIN"]);
-  const id = z.uuid().safeParse(memberId);
-  if (!id.success || !coach.gymId) return null;
-  return prisma.profile
-    .findFirst({
-      where: {
-        id: id.data,
-        gymId: coach.gymId,
-        role: "MEMBER",
-        ...(coach.role === "TRAINER" ? { trainerId: coach.id } : {}),
-      },
-      select: { id: true, gymId: true },
-    })
-    .then((m) =>
-      m ? { ...m, coachName: coach.fullName.split(" ")[0] } : null,
-    );
-}
-
-function revalidateMember(id: string) {
-  revalidatePath(`/trainer/clients/${id}`);
-  revalidatePath("/trainer");
-  revalidatePath(`/owner/members/${id}`);
-  revalidatePath("/member", "layout");
-}
 
 const goalsSchema = z.object({
   calorieGoal: optionalNumber(800, 6000, "Calories"),
@@ -65,7 +34,7 @@ export async function saveGoals(
   });
   await notify({
     recipientId: member.id,
-    gymId: member.gymId!,
+    gymId: member.gymId,
     kind: "goals_updated",
     title: "Your daily goals were updated 🎯",
     body: `${member.coachName} tuned your targets. Check today's rings.`,
@@ -95,7 +64,7 @@ export async function saveCoachNote(
   if (note)
     await notify({
       recipientId: member.id,
-      gymId: member.gymId!,
+      gymId: member.gymId,
       kind: "coach_note",
       title: `New note from ${member.coachName} 💬`,
       body: note.length > 120 ? `${note.slice(0, 117)}…` : note,

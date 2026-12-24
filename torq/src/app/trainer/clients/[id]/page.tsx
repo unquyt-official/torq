@@ -14,6 +14,7 @@ import { PageHeader } from "@/components/page-header";
 import { ClientProgress } from "@/app/coach/client-progress";
 import { GoalsForm } from "@/app/coach/goals-form";
 import { CoachNoteForm } from "@/app/coach/note-form";
+import { PlanCard } from "@/app/coach/plan-card";
 import { requireProfile } from "@/lib/auth";
 import { effectiveGoals, suggestedGoals } from "@/lib/goals";
 import { DIET_LABELS, GOAL_LABELS } from "@/lib/labels";
@@ -87,6 +88,10 @@ export default async function ClientPage({
         <ClientProgress history={history} goals={goals} />
 
         <div className="grid gap-6">
+          <PlanCard
+            memberId={client.id}
+            editHref={`/trainer/clients/${client.id}/plan`}
+          />
           <Card>
             <CardHeader>
               <CardTitle>Note to {client.fullName.split(" ")[0]}</CardTitle>

@@ -22,6 +22,7 @@ const ICONS = {
   plans: ClipboardList,
   food: Salad,
   progress: LineChart,
+  workout: Dumbbell,
 } satisfies Record<string, LucideIcon>;
 
 export type NavItem = { href: string; label: string; icon: keyof typeof ICONS };

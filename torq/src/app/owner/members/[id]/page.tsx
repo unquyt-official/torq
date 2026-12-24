@@ -14,6 +14,7 @@ import { PageHeader } from "@/components/page-header";
 import { ClientProgress } from "@/app/coach/client-progress";
 import { GoalsForm } from "@/app/coach/goals-form";
 import { CoachNoteForm } from "@/app/coach/note-form";
+import { PlanCard } from "@/app/coach/plan-card";
 import { effectiveGoals, suggestedGoals } from "@/lib/goals";
 import { formatDate, formatInr, toDateInput } from "@/lib/labels";
 import { addDays, daysLeft, membershipState, todayIST } from "@/lib/membership";
@@ -153,6 +154,10 @@ export default async function MemberPage({
         <div className="grid items-start gap-6 lg:grid-cols-[1fr_400px]">
           <ClientProgress history={history} goals={effectiveGoals(member)} />
           <div className="grid gap-6">
+            <PlanCard
+              memberId={member.id}
+              editHref={`/owner/members/${member.id}/plan`}
+            />
             <Card>
               <CardHeader>
                 <CardTitle>Daily goals</CardTitle>

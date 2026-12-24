@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
+  ChevronRight,
+  Dumbbell,
   Flame,
   MessageSquareQuote,
   Quote,
@@ -21,6 +23,7 @@ import { formatDate } from "@/lib/labels";
 import { daysLeft, membershipState, todayIST } from "@/lib/membership";
 import { prisma } from "@/lib/prisma";
 import { getHistory, streak } from "@/lib/tracking";
+import { getActivePlan, weekdayOf } from "@/lib/workouts";
 import { QuickLog } from "./quick-log";
 
 export const metadata: Metadata = { title: "Today · Torq" };
@@ -44,7 +47,7 @@ export default async function MemberToday() {
   const member = await requireProfile(["MEMBER"]);
   const today = todayIST();
 
-  const [history, trainer, membership] = await Promise.all([
+  const [history, trainer, membership, plan] = await Promise.all([
     getHistory(member.id, today, 365),
     member.trainerId
       ? prisma.profile.findUnique({
@@ -57,6 +60,7 @@ export default async function MemberToday() {
       orderBy: { endDate: "desc" },
       include: { plan: { select: { name: true } } },
     }),
+    getActivePlan(member.id),
   ]);
 
   const goals = effectiveGoals(member);
@@ -78,6 +82,7 @@ export default async function MemberToday() {
           ? `Don't break your ${days}-day streak. Log something today!`
           : "Let's make today count. Start by logging a glass of water.";
   const msState = membershipState(membership?.endDate, today);
+  const planDay = plan?.days.find((d) => d.weekday === weekdayOf(today));
   const firstName = member.fullName.split(" ")[0];
 
   return (
@@ -149,6 +154,40 @@ export default async function MemberToday() {
           </Link>
         </div>
       </section>
+
+      {/* Today's workout */}
+      {planDay && (
+        <Link
+          href="/member/workout"
+          className={`group flex items-center gap-4 rounded-2xl border p-4 transition-all hover:-translate-y-0.5 hover:shadow-lg sm:p-5 ${
+            t.workoutDone
+              ? "border-primary/40 bg-primary/8"
+              : "bg-primary text-primary-foreground border-transparent shadow-md"
+          }`}
+        >
+          <span
+            className={`flex size-12 shrink-0 items-center justify-center rounded-xl ${t.workoutDone ? "bg-primary/15 text-primary" : "bg-white/15"}`}
+          >
+            <Dumbbell className="size-6" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm opacity-80">
+              {t.workoutDone ? "Done today ✓" : "Today's workout"}
+            </span>
+            <span className="font-heading block text-2xl leading-tight font-bold">
+              {planDay.title}
+            </span>
+            <span className="block text-sm opacity-80">
+              {planDay.exercises.length} exercises ·{" "}
+              {planDay.exercises.reduce((n, e) => n + e.sets, 0)} sets
+            </span>
+          </span>
+          <span className="flex items-center gap-1 font-semibold">
+            {t.workoutDone ? "View" : "Start"}{" "}
+            <ChevronRight className="size-5 transition-transform group-hover:translate-x-1" />
+          </span>
+        </Link>
+      )}
 
       {/* Rings */}
       <Card>

@@ -23,7 +23,10 @@ export type NotificationKind =
   | "renewal_due"
   | "membership_expired"
   | "renewals_digest"
-  | "quiet_clients";
+  | "quiet_clients"
+  | "workout_plan"
+  | "pr"
+  | "client_pr";
 
 type NewNotification = {
   recipientId: string;
