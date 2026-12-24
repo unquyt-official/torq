@@ -1,5 +1,6 @@
 // Torq — database schema
-// Auth is handled by Supabase Auth (auth.users). Each Profile.id equals the Supabase auth user id.
+// Auth is handled by Supabase Auth (auth.users). A Profile may exist without a login
+// (e.g. a member the owner added); Profile.userId links it to a Supabase auth user when it has one.
 // Every gym-owned record carries gymId so gyms never see each other's data.
 
 generator client {
@@ -65,7 +66,8 @@ model Gym {
 }
 
 model Profile {
-  id        String   @id @db.Uuid // = Supabase auth.users.id
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String?  @unique @db.Uuid // Supabase auth.users.id, when this person can log in
   gymId     String?  @db.Uuid
   role      Role     @default(MEMBER)
   fullName  String
@@ -93,7 +95,9 @@ model Profile {
   gym         Gym?         @relation(fields: [gymId], references: [id], onDelete: Cascade)
   memberships Membership[]
 
+  @@unique([gymId, email])
   @@index([gymId, role])
+  @@index([trainerId])
 }
 
 model MembershipPlan {

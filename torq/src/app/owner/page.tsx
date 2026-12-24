@@ -1,5 +1,12 @@
 import type { Metadata } from "next";
-import { CalendarClock, ClipboardList, Dumbbell, Users } from "lucide-react";
+import Link from "next/link";
+import {
+  AlarmClock,
+  ArrowRight,
+  CalendarCheck,
+  Dumbbell,
+  Users,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import {
@@ -10,80 +17,172 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { StatCard } from "@/components/stat-card";
-import { requireProfile } from "@/lib/auth";
+import { formatDate } from "@/lib/labels";
+import {
+  addDays,
+  daysLeft,
+  EXPIRING_SOON_DAYS,
+  todayIST,
+} from "@/lib/membership";
+import { requireOwner } from "@/lib/owner";
 import { prisma } from "@/lib/prisma";
 
 export const metadata: Metadata = { title: "Overview · Torq" };
 
 export default async function OwnerHome() {
-  const owner = await requireProfile(["OWNER", "PLATFORM_ADMIN"]);
-  const gymId = owner.gymId!;
+  const { owner, gymId } = await requireOwner();
+  const today = todayIST();
+  const soon = addDays(today, EXPIRING_SOON_DAYS);
+  const current = { status: "ACTIVE" as const, endDate: { gte: today } };
 
-  const [members, trainers, activeMemberships, plans] = await Promise.all([
-    prisma.profile.count({ where: { gymId, role: "MEMBER" } }),
-    prisma.profile.count({ where: { gymId, role: "TRAINER" } }),
-    prisma.membership.count({ where: { gymId, status: "ACTIVE" } }),
-    prisma.membershipPlan.count({ where: { gymId, isActive: true } }),
-  ]);
+  const [members, activeMembers, trainers, plans, expiring] = await Promise.all(
+    [
+      prisma.profile.count({ where: { gymId, role: "MEMBER" } }),
+      prisma.profile.count({
+        where: { gymId, role: "MEMBER", memberships: { some: current } },
+      }),
+      prisma.profile.count({ where: { gymId, role: "TRAINER" } }),
+      prisma.membershipPlan.count({ where: { gymId, isActive: true } }),
+      // Members whose latest active membership ends within the week.
+      prisma.membership.findMany({
+        where: {
+          gymId,
+          status: "ACTIVE",
+          endDate: { gte: today, lte: soon },
+          // ...and who haven't already renewed beyond it.
+          member: {
+            memberships: { none: { status: "ACTIVE", endDate: { gt: soon } } },
+          },
+        },
+        orderBy: { endDate: "asc" },
+        take: 10,
+        select: {
+          endDate: true,
+          plan: { select: { name: true } },
+          member: { select: { id: true, fullName: true, phone: true } },
+        },
+      }),
+    ],
+  );
 
-  const firstName = owner.fullName.split(" ")[0];
   const checklist = [
     {
       done: plans > 0,
-      label: "Create your membership plans (monthly, quarterly…)",
+      label: "Create your membership plans",
+      href: "/owner/plans",
     },
-    { done: trainers > 0, label: "Add your trainers" },
-    { done: members > 0, label: "Add your members and invite them to log in" },
+    { done: trainers > 0, label: "Add your trainers", href: "/owner/trainers" },
+    {
+      done: members > 0,
+      label: "Add your members",
+      href: "/owner/members/new",
+    },
   ];
+  const setupDone = checklist.every((c) => c.done);
 
   return (
     <div className="grid gap-8">
       <div>
-        <h1 className="text-2xl font-bold">Hi {firstName} 👋</h1>
+        <h1 className="text-3xl">Hi {owner.fullName.split(" ")[0]} 👋</h1>
         <p className="text-muted-foreground">
           Here&apos;s what&apos;s happening at {owner.gym?.name}.
         </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard icon={Users} label="Members" value={members} />
+        <StatCard icon={Users} label="Total members" value={members} />
         <StatCard
-          icon={CalendarClock}
-          label="Active memberships"
-          value={activeMemberships}
+          icon={CalendarCheck}
+          label="Active members"
+          value={activeMembers}
+        />
+        <StatCard
+          icon={AlarmClock}
+          label={`Expiring in ${EXPIRING_SOON_DAYS} days`}
+          value={expiring.length}
         />
         <StatCard icon={Dumbbell} label="Trainers" value={trainers} />
-        <StatCard icon={ClipboardList} label="Membership plans" value={plans} />
       </div>
+
+      {!setupDone && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Get your gym set up</CardTitle>
+            <CardDescription>Three quick steps to get started.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ul className="grid gap-2">
+              {checklist.map((item) => (
+                <li key={item.label}>
+                  <Link
+                    href={item.href}
+                    className="hover:bg-muted flex items-center justify-between gap-4 rounded-lg p-2"
+                  >
+                    <span
+                      className={
+                        item.done
+                          ? "text-muted-foreground line-through"
+                          : "font-medium"
+                      }
+                    >
+                      {item.label}
+                    </span>
+                    {item.done ? (
+                      <Badge variant="secondary">Done</Badge>
+                    ) : (
+                      <ArrowRight className="text-primary size-4" />
+                    )}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader>
-          <CardTitle>Get your gym set up</CardTitle>
+          <CardTitle>Renewals due this week</CardTitle>
           <CardDescription>
-            Member management arrives in the next update. Here&apos;s what
-            you&apos;ll do first.
+            Give these members a call or WhatsApp before their membership ends.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <ul className="grid gap-3">
-            {checklist.map((item) => (
-              <li
-                key={item.label}
-                className="flex items-center justify-between gap-4"
-              >
-                <span
-                  className={
-                    item.done ? "text-muted-foreground line-through" : ""
-                  }
-                >
-                  {item.label}
-                </span>
-                <Badge variant={item.done ? "secondary" : "outline"}>
-                  {item.done ? "Done" : "To do"}
-                </Badge>
-              </li>
-            ))}
-          </ul>
+          {expiring.length === 0 ? (
+            <p className="text-muted-foreground text-sm">
+              No memberships ending in the next {EXPIRING_SOON_DAYS} days. 🎉
+            </p>
+          ) : (
+            <ul className="divide-y">
+              {expiring.map((m) => {
+                const left = daysLeft(m.endDate, today);
+                return (
+                  <li
+                    key={m.member.id}
+                    className="flex flex-wrap items-center justify-between gap-2 py-2.5"
+                  >
+                    <div>
+                      <Link
+                        href={`/owner/members/${m.member.id}`}
+                        className="font-medium hover:underline"
+                      >
+                        {m.member.fullName}
+                      </Link>
+                      <p className="text-muted-foreground text-xs">
+                        {m.plan.name} · ends {formatDate(m.endDate)}
+                        {m.member.phone && ` · ${m.member.phone}`}
+                      </p>
+                    </div>
+                    <Badge className="border-transparent bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-300">
+                      {left === 0
+                        ? "Ends today"
+                        : `${left} day${left === 1 ? "" : "s"} left`}
+                    </Badge>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </CardContent>
       </Card>
     </div>

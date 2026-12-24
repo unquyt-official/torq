@@ -3,24 +3,22 @@ import { CalendarClock, Dumbbell, Target } from "lucide-react";
 
 import { StatCard } from "@/components/stat-card";
 import { requireProfile } from "@/lib/auth";
+import { formatDate, GOAL_LABELS } from "@/lib/labels";
+import { todayIST } from "@/lib/membership";
 import { prisma } from "@/lib/prisma";
 
 export const metadata: Metadata = { title: "Today · Torq" };
-
-const GOAL_LABELS = {
-  FAT_LOSS: "Fat loss",
-  MUSCLE_GAIN: "Muscle gain",
-  STRENGTH: "Strength",
-  ENDURANCE: "Endurance",
-  GENERAL_FITNESS: "General fitness",
-} as const;
 
 export default async function MemberHome() {
   const member = await requireProfile(["MEMBER"]);
 
   const [membership, trainer] = await Promise.all([
     prisma.membership.findFirst({
-      where: { memberId: member.id, status: "ACTIVE" },
+      where: {
+        memberId: member.id,
+        status: "ACTIVE",
+        endDate: { gte: todayIST() },
+      },
       orderBy: { endDate: "desc" },
       include: { plan: true },
     }),
@@ -45,9 +43,7 @@ export default async function MemberHome() {
           icon={CalendarClock}
           label={membership ? `${membership.plan.name} plan` : "Membership"}
           value={
-            membership
-              ? `Till ${membership.endDate.toLocaleDateString("en-IN", { day: "numeric", month: "short" })}`
-              : "Not active"
+            membership ? `Till ${formatDate(membership.endDate)}` : "Not active"
           }
         />
         <StatCard

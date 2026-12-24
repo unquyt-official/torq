@@ -1,19 +1,15 @@
 "use client";
 
-import { useActionState } from "react";
-
 import { Button } from "@/components/ui/button";
+import { useFormAction } from "@/hooks/use-form-action";
 import { FormField } from "@/components/form-field";
 import { login, type FormState } from "../actions";
 
 export function LoginForm() {
-  const [state, action, pending] = useActionState<FormState, FormData>(
-    login,
-    {},
-  );
+  const [state, onSubmit, pending] = useFormAction<FormState>(login, {});
 
   return (
-    <form action={action} className="grid gap-4">
+    <form onSubmit={onSubmit} className="grid gap-4">
       <FormField
         label="Email"
         name="email"

@@ -30,7 +30,7 @@ export const getCurrentProfile = cache(async () => {
   const user = await getAuthUser();
   if (!user) return null;
   return prisma.profile.findUnique({
-    where: { id: user.id },
+    where: { userId: user.id },
     include: { gym: true },
   });
 });

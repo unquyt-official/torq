@@ -1,16 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
-
 import { Button } from "@/components/ui/button";
+import { useFormAction } from "@/hooks/use-form-action";
 import { FormField } from "@/components/form-field";
 import { registerGym, type FormState } from "../actions";
 
 export function SignupForm() {
-  const [state, action, pending] = useActionState<FormState, FormData>(
-    registerGym,
-    {},
-  );
+  const [state, onSubmit, pending] = useFormAction<FormState>(registerGym, {});
 
   if (state.success) {
     return (
@@ -22,7 +18,7 @@ export function SignupForm() {
 
   const fe = state.fieldErrors;
   return (
-    <form action={action} className="grid gap-4">
+    <form onSubmit={onSubmit} className="grid gap-4">
       <fieldset className="grid gap-4">
         <legend className="mb-1 text-sm font-semibold">Your gym</legend>
         <FormField

@@ -68,7 +68,7 @@ export async function registerGym(
       });
       await tx.profile.create({
         data: {
-          id: data.user!.id,
+          userId: data.user!.id,
           gymId: gym.id,
           role: "OWNER",
           fullName,
@@ -121,7 +121,7 @@ export async function login(
   }
 
   const profile = await prisma.profile.findUnique({
-    where: { id: data.user.id },
+    where: { userId: data.user.id },
     select: { role: true, isActive: true },
   });
   if (!profile || !profile.isActive) {
