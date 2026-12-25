@@ -17,35 +17,11 @@ const crop = await sharp(NEON)
   .png()
   .toBuffer();
 
-// ---- In-app mark as two masks, coloured by CSS:
-//  shape: the whole athlete (shown in the text colour, white in the header)
-//  glow:  the bright crescent and rim light (shown in the theme colour)
-{
-  const { data, info } = await sharp(crop)
-    .ensureAlpha()
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-  const shape = Buffer.alloc(data.length);
-  const glow = Buffer.alloc(data.length);
-  for (let i = 0; i < data.length; i += 4) {
-    const a = data[i + 3];
-    const bright = Math.max(data[i], data[i + 1], data[i + 2]);
-    const f = Math.min(1, Math.max(0, (bright - 45) / (190 - 45)));
-    shape.fill(255, i, i + 3);
-    shape[i + 3] = a;
-    glow.fill(255, i, i + 3);
-    glow[i + 3] = Math.round(a * f);
-  }
-  const raw = { raw: { width: info.width, height: info.height, channels: 4 } };
-  await sharp(shape, raw)
-    .resize({ height: 256 })
-    .png({ compressionLevel: 9 })
-    .toFile("src/assets/brand/mark-shape.png");
-  await sharp(glow, raw)
-    .resize({ height: 256 })
-    .png({ compressionLevel: 9 })
-    .toFile("src/assets/brand/mark-glow.png");
-}
+// ---- In-app mark: the purple athlete + crescent, as in the artwork
+await sharp(crop)
+  .resize({ height: 256 })
+  .png({ compressionLevel: 9 })
+  .toFile("src/assets/brand/unquyt-mark.png");
 
 // ---- App icons: the purple athlete mark
 const BG = "#0b0714"; // near-black violet, like the neon artwork's backdrop

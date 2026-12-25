@@ -358,25 +358,9 @@
   }
 }
 
-/* Logo colours. They follow the colour theme; Mono uses a mid grey so the
-   logo stays visible on both the dark header and light pages. */
-:root {
-  --logo-accent: var(--primary);
-}
-[data-accent="mono"] {
-  --logo-accent: oklch(0.62 0 0);
-}
-/* The crescent and rim light of the athlete mark. */
-.unquyt-glow {
-  background: var(--logo-accent);
-}
-/* The "Quyt" half of the wordmark. */
+/* The "Quyt" half of the UnQuyt wordmark: fixed brand violet, like the logo. */
 .unquyt-quyt {
-  background: linear-gradient(
-    180deg,
-    color-mix(in oklch, var(--logo-accent), white 30%) 0%,
-    var(--logo-accent) 100%
-  );
+  background: linear-gradient(180deg, #b98cff 0%, #8b5cf6 55%, #6d28d9 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
