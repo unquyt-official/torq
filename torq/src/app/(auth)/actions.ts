@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { homePathFor } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { REFERRED_TRIAL_DAYS } from "@/lib/saas";
 import { uniqueGymSlug } from "@/lib/slug";
 import { createClient } from "@/lib/supabase/server";
 
@@ -29,6 +30,7 @@ const registerSchema = z.object({
     .or(z.literal("")),
   email: z.email("Enter a valid email").trim().toLowerCase(),
   password: z.string().min(8, "Password must be at least 8 characters"),
+  ref: z.string().trim().max(120).optional(), // inviting gym's slug
 });
 
 export async function registerGym(
@@ -39,7 +41,7 @@ export async function registerGym(
   if (!parsed.success) {
     return { fieldErrors: z.flattenError(parsed.error).fieldErrors };
   }
-  const { gymName, city, fullName, phone, email, password } = parsed.data;
+  const { gymName, city, fullName, phone, email, password, ref } = parsed.data;
 
   const supabase = await createClient();
   const origin = (await headers()).get("origin") ?? "http://localhost:3000";
@@ -62,9 +64,29 @@ export async function registerGym(
 
   try {
     const slug = await uniqueGymSlug(city ? `${gymName} ${city}` : gymName);
+    const referrer = ref
+      ? await prisma.gym.findUnique({
+          where: { slug: ref },
+          select: { id: true, isDemo: true },
+        })
+      : null;
+    const referredById = referrer && !referrer.isDemo ? referrer.id : null;
     await prisma.$transaction(async (tx) => {
       const gym = await tx.gym.create({
-        data: { name: gymName, slug, city: city || null, phone: phone || null },
+        data: {
+          name: gymName,
+          slug,
+          city: city || null,
+          phone: phone || null,
+          ...(referredById
+            ? {
+                referredById,
+                trialEndsAt: new Date(
+                  Date.now() + REFERRED_TRIAL_DAYS * 86_400_000,
+                ),
+              }
+            : {}),
+        },
       });
       await tx.profile.create({
         data: {

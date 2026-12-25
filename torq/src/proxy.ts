@@ -1,7 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
-const PORTAL_PREFIXES = ["/owner", "/trainer", "/member", "/dashboard"];
+const PORTAL_PREFIXES = [
+  "/owner",
+  "/trainer",
+  "/member",
+  "/dashboard",
+  "/admin",
+];
 const AUTH_PAGES = ["/login", "/signup"];
 
 /**

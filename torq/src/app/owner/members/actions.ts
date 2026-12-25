@@ -26,6 +26,7 @@ import {
   type DiscountCandidate,
 } from "@/lib/pricing";
 import { trainerReward } from "@/lib/referrals";
+import { memberLimitError } from "@/lib/billing";
 import { requireOwner } from "@/lib/owner";
 import { notify } from "@/lib/notifications";
 import { nextInvoiceNo } from "@/lib/payments";
@@ -129,6 +130,9 @@ export async function saveMember(
       revalidatePath(`/owner/members/${id}`);
       return warning ? { error: warning } : { success: "Member saved." };
     }
+
+    const limit = await memberLimitError(gymId);
+    if (limit) return { error: limit };
 
     let plan = null;
     if (planId) {

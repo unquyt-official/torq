@@ -33,7 +33,8 @@ export type NotificationKind =
   | "rating"
   | "deactivated"
   | "payment_claimed"
-  | "payment_received";
+  | "payment_received"
+  | "billing";
 
 type NewNotification = {
   recipientId: string;

@@ -11,6 +11,7 @@ import {
   presetItem,
   type MealPlanInput,
 } from "@/lib/meal-shared";
+import { getGymAccess } from "@/lib/billing";
 import { prisma } from "@/lib/prisma";
 import { getExerciseOptions } from "@/lib/workouts";
 import {
@@ -20,6 +21,9 @@ import {
 } from "@/lib/workout-shared";
 
 type AiResult<T> = { ok: true; plan: T } | { ok: false; error: string };
+
+const AI_PLAN_ERROR =
+  "AI Coach is part of the Pro and Elite plans. Ask the gym owner to upgrade on the Billing page.";
 
 const briefSchema = z.string().trim().max(600);
 const clamp = (n: number, lo: number, hi: number) =>
@@ -85,6 +89,8 @@ export async function aiWorkoutPlan(
 ): Promise<AiResult<PlanInput>> {
   const m = await memberFor(memberId);
   if (!m) return { ok: false, error: "You can't plan for this member." };
+  if (!(await getGymAccess(m.gymId)).canUseAi)
+    return { ok: false, error: AI_PLAN_ERROR };
   const extra = briefSchema.safeParse(brief);
   if (!extra.success)
     return { ok: false, error: "Keep the brief under 600 characters." };
@@ -169,6 +175,8 @@ export async function aiMealPlan(
 ): Promise<AiResult<MealPlanInput>> {
   const m = await memberFor(memberId);
   if (!m) return { ok: false, error: "You can't plan for this member." };
+  if (!(await getGymAccess(m.gymId)).canUseAi)
+    return { ok: false, error: AI_PLAN_ERROR };
   const extra = briefSchema.safeParse(brief);
   if (!extra.success)
     return { ok: false, error: "Keep the brief under 600 characters." };

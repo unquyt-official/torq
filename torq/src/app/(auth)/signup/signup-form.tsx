@@ -1,5 +1,9 @@
 "use client";
 
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
+import { Gift } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { useFormAction } from "@/hooks/use-form-action";
 import { FormField } from "@/components/form-field";
@@ -19,6 +23,9 @@ export function SignupForm() {
   const fe = state.fieldErrors;
   return (
     <form onSubmit={onSubmit} className="grid gap-4">
+      <Suspense fallback={null}>
+        <InviteField />
+      </Suspense>
       <fieldset className="grid gap-4">
         <legend className="mb-1 text-sm font-semibold">Your gym</legend>
         <FormField
@@ -81,5 +88,20 @@ export function SignupForm() {
         {pending ? "Creating your gym…" : "Create gym"}
       </Button>
     </form>
+  );
+}
+
+/** ?ref=<gym-slug> from another gym's invite link: 30-day trial instead of 14. */
+function InviteField() {
+  const ref = useSearchParams().get("ref");
+  if (!ref) return null;
+  return (
+    <>
+      <input type="hidden" name="ref" value={ref} />
+      <p className="bg-primary/10 flex items-center gap-2 rounded-lg p-3 text-sm">
+        <Gift className="text-primary size-4 shrink-0" />
+        You were invited by another gym: your free trial is 30 days.
+      </p>
+    </>
   );
 }

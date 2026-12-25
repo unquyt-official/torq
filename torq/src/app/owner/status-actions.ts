@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import type { FormState } from "@/lib/forms";
+import { memberLimitError } from "@/lib/billing";
 import { requireOwner } from "@/lib/owner";
 import { todayIST } from "@/lib/membership";
 import { prisma } from "@/lib/prisma";
@@ -38,6 +39,10 @@ export async function setActive(
       return {
         error: `Renew ${person.fullName.split(" ")[0]}'s membership first (add one above), then reactivate.`,
       };
+    if (!person.isActive) {
+      const limit = await memberLimitError(gymId);
+      if (limit) return { error: limit };
+    }
   }
   await prisma.profile.update({
     where: { id: person.id },

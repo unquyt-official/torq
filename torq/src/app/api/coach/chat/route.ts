@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { AI_MODEL, FALLBACK, ai, aiErrorMessage, memberFacts } from "@/lib/ai";
+import { getGymAccess } from "@/lib/billing";
 import { getCurrentProfile } from "@/lib/auth";
 import { getMealPlan } from "@/lib/meals";
 import { todayIST } from "@/lib/membership";
@@ -32,6 +33,11 @@ export async function POST(req: Request) {
   const me = await getCurrentProfile();
   if (!me || !me.isActive || me.role !== "MEMBER")
     return new Response("Sign in as a member.", { status: 401 });
+  if (!me.gymId || !(await getGymAccess(me.gymId)).canUseAi)
+    return new Response(
+      "The AI coach is part of your gym's Pro plan, which isn't active right now. Ask your trainer instead.",
+      { status: 402 },
+    );
   const parsed = bodySchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success || parsed.data.messages[0].role !== "user")
     return new Response("Bad request.", { status: 400 });

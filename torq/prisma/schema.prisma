@@ -105,6 +105,23 @@ model Gym {
   logoUpdatedAt DateTime? // cache-busts /api/gym-logo/<id>?v=...
   logo          GymLogo?
 
+  // Torq subscription (what the gym pays Torq; see lib/saas.ts)
+  saasPlan         String    @default("PRO") // STARTER | PRO | ELITE (chosen or trial plan)
+  billingCycle     String    @default("MONTHLY") // MONTHLY | YEARLY
+  subStatus        String    @default("TRIAL") // TRIAL | PENDING | SCHEDULED | ACTIVE | PAST_DUE | CANCELLED | ENDED
+  trialEndsAt      DateTime  @default(dbgenerated("(now() + '14 days'::interval)"))
+  currentPeriodEnd DateTime? // paid until (from Razorpay)
+  razorpaySubId    String?   @unique
+  isDemo           Boolean   @default(false) // the public demo gym: never locked, reset daily
+
+  // Gym-to-gym referral: the referred gym gets a 30-day trial, the referrer a free month
+  referredById      String?       @db.Uuid
+  referredBy        Gym?          @relation("GymReferrals", fields: [referredById], references: [id], onDelete: SetNull)
+  referredGyms      Gym[]         @relation("GymReferrals")
+  referralRewardAt  DateTime? // when the referrer was rewarded for this gym
+  referralRewardDue Boolean       @default(false) // referrer was already paying: refund a month by hand
+  saasPayments      SaasPayment[]
+
   profiles        Profile[]
   membershipPlans MembershipPlan[]
   memberships     Membership[]
@@ -606,4 +623,27 @@ model GymLogo {
   updatedAt DateTime @updatedAt
 
   gym Gym @relation(fields: [gymId], references: [id], onDelete: Cascade)
+}
+
+/// Razorpay plan ids, created on first use per tier and cycle (e.g. PRO_MONTHLY).
+model RazorpayPlan {
+  key       String   @id
+  planId    String   @unique
+  amount    Int // paise
+  createdAt DateTime @default(now())
+}
+
+/// Subscription payments gyms made to Torq (from Razorpay webhooks).
+model SaasPayment {
+  id                String    @id @default(uuid()) @db.Uuid
+  gymId             String    @db.Uuid
+  gym               Gym       @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  razorpayPaymentId String    @unique
+  razorpaySubId     String
+  amountPaise       Int
+  plan              String
+  periodEnd         DateTime?
+  paidAt            DateTime  @default(now())
+
+  @@index([gymId, paidAt])
 }

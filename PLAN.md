@@ -48,7 +48,7 @@ flowchart TD
 | **6** ✅ | **Attendance, fees & payments** | QR check-in at the gym desk; fee due dates; automatic reminders (WhatsApp/SMS/email); online payment (Razorpay/UPI); invoices | Owner sees who's due and who paid this month |
 | **7** ✅ | **Dashboards & progress** | Owner: active members, revenue, renewals due, churn risk. Member: weight chart, body measurements, progress photos, streaks | Each role has a useful home screen |
 | **8** 🟡 | **Polish & launch** | Mobile-first UI, installable PWA, gym branding (logo/colours/subdomain), deploy (Vercel + managed Postgres), backups, pilot with 1–2 local gyms | A real gym uses it daily for 2 weeks |
-| **9** | **Go-to-market** | Pricing tiers, SaaS subscription billing for gyms, landing page, demo gym, referral offer | First paying gyms |
+| **9** 🟡 | **Go-to-market** | Pricing tiers, SaaS subscription billing for gyms, landing page, demo gym, referral offer | First paying gyms |
 
 ## 5. Suggested tech stack
 
@@ -111,4 +111,4 @@ Entrepreneur/
 
 ---
 
-*Status: Phases 0–7 complete. Phase 8 is built (installable app, offline banner, gym logo and colour, security headers, Vercel config, daily scheduler, DEPLOY.md runbook); going online and the pilot gym wait on your Vercel account. Payments are direct UPI with owner confirmation (Razorpay later). AI Coach needs ANTHROPIC_API_KEY. Next: deploy using torq/DEPLOY.md, then pilot, then Phase 9 (go-to-market).*
+*Status: Phases 0–7 complete. Phases 8 and 9 are built: installable app, gym branding, deploy setup (torq/DEPLOY.md), Torq plans (Starter ₹999 / Pro ₹1,999 / Elite ₹3,499, 14-day trial), Razorpay subscription billing, plan limits, gym-to-gym referrals, a one-click demo gym, an /admin page and landing-page pricing. Still needed from you: Vercel and Razorpay accounts, then the pilot gym and the first paying gyms. AI Coach needs ANTHROPIC_API_KEY.*

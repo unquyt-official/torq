@@ -114,7 +114,9 @@ export async function changeMyPassword(
   _prev: FormState,
   formData: FormData,
 ): Promise<FormState> {
-  await requireProfile();
+  const me = await requireProfile();
+  if (me.gym?.isDemo)
+    return { error: "Passwords can't be changed in the demo." };
   const parsed = passwordSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return fieldErrors(parsed.error);
   const supabase = await createClient();

@@ -9,6 +9,7 @@ import {
   ClipboardList,
   Dumbbell,
   Home,
+  CreditCard,
   IndianRupee,
   QrCode,
   LineChart,
@@ -39,6 +40,7 @@ const ICONS = {
   coach: Sparkles,
   checkin: QrCode,
   fees: IndianRupee,
+  billing: CreditCard,
 } satisfies Record<string, LucideIcon>;
 
 export type NavItem = { href: string; label: string; icon: keyof typeof ICONS };

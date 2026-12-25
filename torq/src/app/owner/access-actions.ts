@@ -25,7 +25,8 @@ function temporaryPassword(): string {
 
 /** Load a member/trainer of the owner's gym from the submitted form. */
 async function loadPerson(formData: FormData) {
-  const { gymId } = await requireOwner();
+  const { owner, gymId } = await requireOwner();
+  if (owner.gym?.isDemo) return null; // demo: no real logins get created or changed
   const id = z.uuid().safeParse(formData.get("profileId"));
   if (!id.success) return null;
   return prisma.profile.findFirst({
