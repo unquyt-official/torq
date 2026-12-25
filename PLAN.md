@@ -45,7 +45,7 @@ flowchart TD
 | **3** ✅ | **Workout planner** | Exercise library (name, muscle group, video/GIF link); weekly plan builder (days → exercises → sets/reps/weight); templates; member logs sets done; history | Member opens "Today's Workout" and logs it |
 | **4** ✅ | **Meal planner** | Food database (Indian foods first: roti, dal, paneer, etc.) with calories and macros; daily meal plan builder (breakfast/lunch/dinner/snacks); veg/non-veg/egg/Jain filters; member logs meals and water | Member sees their daily calorie and macro target vs actual |
 | **5** ✅ | **AI Coach** ⭐ | One click generates a workout and meal plan from the member's goal, level, diet, budget and injuries; trainer reviews and edits before assigning; "Ask the coach" chat for members | Trainer creates a personalized plan in under 1 minute |
-| **6** | **Attendance, fees & payments** | QR check-in at the gym desk; fee due dates; automatic reminders (WhatsApp/SMS/email); online payment (Razorpay/UPI); invoices | Owner sees who's due and who paid this month |
+| **6** ✅ | **Attendance, fees & payments** | QR check-in at the gym desk; fee due dates; automatic reminders (WhatsApp/SMS/email); online payment (Razorpay/UPI); invoices | Owner sees who's due and who paid this month |
 | **7** | **Dashboards & progress** | Owner: active members, revenue, renewals due, churn risk. Member: weight chart, body measurements, progress photos, streaks | Each role has a useful home screen |
 | **8** | **Polish & launch** | Mobile-first UI, installable PWA, gym branding (logo/colours/subdomain), deploy (Vercel + managed Postgres), backups, pilot with 1–2 local gyms | A real gym uses it daily for 2 weeks |
 | **9** | **Go-to-market** | Pricing tiers, SaaS subscription billing for gyms, landing page, demo gym, referral offer | First paying gyms |
@@ -111,4 +111,4 @@ Entrepreneur/
 
 ---
 
-*Status: Phases 0–5 complete, plus daily tracking, themes, notifications, gamification, owner settings, self-service profiles and growth features (photos, offers, referrals, ratings, fee reminders). AI Coach needs ANTHROPIC_API_KEY in .env. Next: Phase 6 (attendance and online payments).*
+*Status: Phases 0–6 complete, plus daily tracking, themes, notifications, gamification, owner settings, self-service profiles and growth features (photos, offers, referrals, ratings, fee reminders). AI Coach needs ANTHROPIC_API_KEY in .env. Payments are direct UPI (owner confirms); Razorpay can be added at deploy. Next: Phase 7 (dashboards and progress).*

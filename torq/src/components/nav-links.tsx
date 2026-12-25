@@ -9,6 +9,8 @@ import {
   ClipboardList,
   Dumbbell,
   Home,
+  IndianRupee,
+  QrCode,
   LineChart,
   Salad,
   Settings,
@@ -35,6 +37,8 @@ const ICONS = {
   reminders: MessageCircle,
   referrals: Gift,
   coach: Sparkles,
+  checkin: QrCode,
+  fees: IndianRupee,
 } satisfies Record<string, LucideIcon>;
 
 export type NavItem = { href: string; label: string; icon: keyof typeof ICONS };

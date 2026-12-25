@@ -5,6 +5,7 @@ import {
   ArrowRight,
   CalendarCheck,
   Dumbbell,
+  QrCode,
   Users,
 } from "lucide-react";
 
@@ -35,8 +36,8 @@ export default async function OwnerHome() {
   const soon = addDays(today, EXPIRING_SOON_DAYS);
   const current = { status: "ACTIVE" as const, endDate: { gte: today } };
 
-  const [members, activeMembers, trainers, plans, expiring] = await Promise.all(
-    [
+  const [members, activeMembers, trainers, plans, expiring, checkedIn] =
+    await Promise.all([
       prisma.profile.count({ where: { gymId, role: "MEMBER" } }),
       prisma.profile.count({
         where: {
@@ -67,8 +68,8 @@ export default async function OwnerHome() {
           member: { select: { id: true, fullName: true, phone: true } },
         },
       }),
-    ],
-  );
+      prisma.checkIn.count({ where: { gymId, date: today } }),
+    ]);
 
   const checklist = [
     {
@@ -94,7 +95,7 @@ export default async function OwnerHome() {
         </p>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <StatCard icon={Users} label="Total members" value={members} />
         <StatCard
           featured
@@ -107,6 +108,7 @@ export default async function OwnerHome() {
           label={`Expiring in ${EXPIRING_SOON_DAYS} days`}
           value={expiring.length}
         />
+        <StatCard icon={QrCode} label="Checked in today" value={checkedIn} />
         <StatCard icon={Dumbbell} label="Trainers" value={trainers} />
       </div>
 

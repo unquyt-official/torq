@@ -20,9 +20,16 @@ import { MealCard } from "@/app/coach/meal-card";
 import { PlanCard } from "@/app/coach/plan-card";
 import { effectiveGoals, suggestedGoals } from "@/lib/goals";
 import { formatDate, formatInr, toDateInput } from "@/lib/labels";
+import {
+  formatDateIST,
+  PAYMENT_METHODS,
+  type PaymentMethod,
+} from "@/lib/payments";
 import { offerLabel } from "@/lib/pricing";
 import { addDays, daysLeft, membershipState, todayIST } from "@/lib/membership";
+import { timeIST } from "@/lib/checkin";
 import { requireOwner } from "@/lib/owner";
+import { DeskCheckIn } from "../../checkin/buttons";
 import { prisma } from "@/lib/prisma";
 import { isAdminConfigured } from "@/lib/supabase/admin";
 import { getHistory } from "@/lib/tracking";
@@ -53,34 +60,41 @@ export default async function MemberPage({
     .catch(() => null); // invalid uuid -> not found
   if (!member) notFound();
 
-  const [trainers, plans, history, offers, referrals] = await Promise.all([
-    prisma.profile.findMany({
-      where: { gymId, role: "TRAINER" },
-      orderBy: { fullName: "asc" },
-      select: { id: true, fullName: true },
-    }),
-    prisma.membershipPlan.findMany({
-      where: { gymId, isActive: true },
-      orderBy: { durationMonths: "asc" },
-    }),
-    getHistory(member.id, todayIST(), 90),
-    prisma.offer.findMany({
-      where: {
-        gymId,
-        isActive: true,
-        startsOn: { lte: todayIST() },
-        endsOn: { gte: todayIST() },
-      },
-      orderBy: { endsOn: "asc" },
-    }),
-    prisma.referral.findMany({
-      where: { gymId, status: "PENDING" },
-      include: { trainer: { select: { fullName: true } } },
-      orderBy: { createdAt: "desc" },
-    }),
-  ]);
+  const [trainers, plans, history, offers, referrals, visits] =
+    await Promise.all([
+      prisma.profile.findMany({
+        where: { gymId, role: "TRAINER" },
+        orderBy: { fullName: "asc" },
+        select: { id: true, fullName: true },
+      }),
+      prisma.membershipPlan.findMany({
+        where: { gymId, isActive: true },
+        orderBy: { durationMonths: "asc" },
+      }),
+      getHistory(member.id, todayIST(), 90),
+      prisma.offer.findMany({
+        where: {
+          gymId,
+          isActive: true,
+          startsOn: { lte: todayIST() },
+          endsOn: { gte: todayIST() },
+        },
+        orderBy: { endsOn: "asc" },
+      }),
+      prisma.referral.findMany({
+        where: { gymId, status: "PENDING" },
+        include: { trainer: { select: { fullName: true } } },
+        orderBy: { createdAt: "desc" },
+      }),
+      prisma.checkIn.findMany({
+        where: { memberId: id, date: { gte: addDays(todayIST(), -29) } },
+        orderBy: { date: "desc" },
+        select: { date: true, at: true },
+      }),
+    ]);
 
   const today = todayIST();
+  const inToday = visits[0]?.date.getTime() === today.getTime();
   const current = member.memberships.find((m) => m.status === "ACTIVE");
   const state = membershipState(current?.endDate, today);
   const left = current ? daysLeft(current.endDate, today) : 0;
@@ -99,19 +113,27 @@ export default async function MemberPage({
         title={member.fullName}
         description={
           <span className="flex items-center gap-2">
-            Member since {formatDate(member.createdAt)}
+            Member since {formatDate(member.createdAt)} · {visits.length} visit
+            {visits.length === 1 ? "" : "s"} in 30 days
             {!member.isActive && <Badge variant="outline">Inactive</Badge>}
           </span>
         }
         backHref="/owner/members"
         backLabel="All members"
         actions={
-          <ConfirmDelete
-            id={member.id}
-            action={deleteMember}
-            title={`Delete ${member.fullName}?`}
-            description="This permanently removes the member, their membership history and their login. This can't be undone."
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            {inToday ? (
+              <Badge>Checked in today · {timeIST(visits[0].at)}</Badge>
+            ) : (
+              member.isActive && <DeskCheckIn memberId={member.id} />
+            )}
+            <ConfirmDelete
+              id={member.id}
+              action={deleteMember}
+              title={`Delete ${member.fullName}?`}
+              description="This permanently removes the member, their membership history and their login. This can't be undone."
+            />
+          </div>
         }
       />
       <div className="grid items-start gap-6 lg:grid-cols-[1fr_400px]">
@@ -179,6 +201,11 @@ export default async function MemberPage({
                   ? `${formatInr(m.pricePaidInr)} (was ${formatInr(m.listPriceInr ?? m.plan.priceInr)})`
                   : formatInr(m.pricePaidInr ?? m.plan.priceInr),
               note: m.discountNote,
+              paid: m.paidAt
+                ? `Paid ${formatDateIST(m.paidAt)}${m.paymentMethod ? ` · ${PAYMENT_METHODS[m.paymentMethod as PaymentMethod] ?? m.paymentMethod}` : ""}`
+                : null,
+              invoiceNo: m.invoiceNo,
+              claimed: Boolean(m.paymentClaimedAt),
               start: formatDate(m.startDate),
               end: formatDate(m.endDate),
               status: m.status,

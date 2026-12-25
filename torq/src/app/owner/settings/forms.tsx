@@ -14,6 +14,8 @@ type Gym = {
   city: string | null;
   phone: string | null;
   address: string | null;
+  upiId: string | null;
+  gstin: string | null;
 };
 type Me = { fullName: string; phone: string | null; email: string | null };
 
@@ -50,6 +52,21 @@ export function GymForm({ gym }: { gym: Gym }) {
         defaultValue={gym.address ?? ""}
         errors={fe?.address}
       />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <FormField
+          label="UPI ID (members pay you here)"
+          name="upiId"
+          defaultValue={gym.upiId ?? ""}
+          placeholder="ironcore@okhdfcbank"
+          errors={fe?.upiId}
+        />
+        <FormField
+          label="GSTIN (optional, shown on invoices)"
+          name="gstin"
+          defaultValue={gym.gstin ?? ""}
+          errors={fe?.gstin}
+        />
+      </div>
       <SelectField
         label="Grace period after membership expiry"
         name="graceDays"

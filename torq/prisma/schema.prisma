@@ -94,6 +94,12 @@ model Gym {
   trainerRewardType  String  @default("NONE") // NONE | PERCENT | FIXED
   trainerRewardValue Int     @default(0) // % of first payment, or ₹
 
+  // Payments & attendance
+  upiId        String? // e.g. gymname@okhdfcbank; members pay straight to the gym
+  gstin        String? // printed on invoices when set
+  invoiceSeq   Int     @default(0) // last invoice number issued
+  checkinToken String  @default(dbgenerated("gen_random_uuid()")) @db.Uuid // in the desk QR; owner can rotate it
+
   profiles        Profile[]
   membershipPlans MembershipPlan[]
   memberships     Membership[]
@@ -108,6 +114,7 @@ model Gym {
   referrals       Referral[]
   ratings         TrainerRating[]
   whatsapps       WhatsAppMessage[]
+  checkIns        CheckIn[]
 }
 
 model Profile {
@@ -167,6 +174,7 @@ model Profile {
   notifications Notification[]
   workoutPlans  WorkoutPlan[]     @relation("PlanMember")
   workoutLogs   WorkoutLog[]
+  checkIns      CheckIn[]
 
   @@unique([gymId, email])
   @@index([gymId, role])
@@ -207,14 +215,37 @@ model Membership {
   offerId      String? @db.Uuid
   referralId   String? @unique @db.Uuid
 
+  // Payment: null paidAt = not collected yet
+  paidAt           DateTime?
+  paymentMethod    String? // CASH | UPI | CARD | BANK
+  invoiceNo        Int? // per gym, assigned when paid
+  paymentClaimedAt DateTime? // member tapped "I've paid" (UPI), owner to confirm
+
   gym      Gym            @relation(fields: [gymId], references: [id], onDelete: Cascade)
   member   Profile        @relation(fields: [memberId], references: [id], onDelete: Cascade)
   plan     MembershipPlan @relation(fields: [planId], references: [id])
   offer    Offer?         @relation(fields: [offerId], references: [id], onDelete: SetNull)
   referral Referral?      @relation(fields: [referralId], references: [id], onDelete: SetNull)
 
+  @@unique([gymId, invoiceNo])
   @@index([gymId, status])
   @@index([memberId, status, endDate])
+  @@index([gymId, paidAt])
+}
+
+model CheckIn {
+  id       String   @id @default(uuid()) @db.Uuid
+  gymId    String   @db.Uuid
+  memberId String   @db.Uuid
+  date     DateTime @db.Date // IST day
+  at       DateTime @default(now())
+  method   String   @default("QR") // QR | DESK
+
+  gym    Gym     @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  member Profile @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@unique([memberId, date])
+  @@index([gymId, date])
 }
 
 /// One row per member per day: water, steps, workout, weight, energy.

@@ -19,8 +19,9 @@ import { MembershipBadge } from "@/components/membership-badge";
 import { computeLevel, quoteOfTheDay } from "@/lib/achievements";
 import { requireProfile } from "@/lib/auth";
 import { effectiveGoals } from "@/lib/goals";
-import { formatDate } from "@/lib/labels";
+import { formatDate, formatInr } from "@/lib/labels";
 import { daysLeft, membershipState, todayIST } from "@/lib/membership";
+import { timeIST } from "@/lib/checkin";
 import { prisma } from "@/lib/prisma";
 import { getHistory, streak } from "@/lib/tracking";
 import { getActivePlan, weekdayOf } from "@/lib/workouts";
@@ -49,26 +50,40 @@ export default async function MemberToday() {
   const member = await requireProfile(["MEMBER"]);
   const today = todayIST();
 
-  const [history, trainer, membership, plan] = await Promise.all([
-    getHistory(member.id, today, 365),
-    member.trainerId
-      ? prisma.profile.findUnique({
-          where: { id: member.trainerId },
-          select: {
-            id: true,
-            fullName: true,
-            phone: true,
-            photoUpdatedAt: true,
-          },
-        })
-      : null,
-    prisma.membership.findFirst({
-      where: { memberId: member.id, status: "ACTIVE" },
-      orderBy: { endDate: "desc" },
-      include: { plan: { select: { name: true } } },
-    }),
-    getActivePlan(member.id),
-  ]);
+  const [history, trainer, membership, plan, visit, unpaid] = await Promise.all(
+    [
+      getHistory(member.id, today, 365),
+      member.trainerId
+        ? prisma.profile.findUnique({
+            where: { id: member.trainerId },
+            select: {
+              id: true,
+              fullName: true,
+              phone: true,
+              photoUpdatedAt: true,
+            },
+          })
+        : null,
+      prisma.membership.findFirst({
+        where: { memberId: member.id, status: "ACTIVE" },
+        orderBy: { endDate: "desc" },
+        include: { plan: { select: { name: true } } },
+      }),
+      getActivePlan(member.id),
+      prisma.checkIn.findUnique({
+        where: { memberId_date: { memberId: member.id, date: today } },
+      }),
+      prisma.membership.aggregate({
+        where: {
+          memberId: member.id,
+          paidAt: null,
+          status: { not: "CANCELLED" },
+        },
+        _sum: { pricePaidInr: true },
+        _count: true,
+      }),
+    ],
+  );
 
   const [myRatings, trainerAvg] = trainer
     ? await Promise.all([
@@ -132,6 +147,11 @@ export default async function MemberToday() {
                 <Flame className="size-4 text-[var(--hero-accent)]" />
                 {days > 0 ? `${days}-day streak` : "Start your streak today"}
               </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1 text-sm backdrop-blur">
+                {visit
+                  ? `✓ Checked in at ${timeIST(visit.at)}`
+                  : "At the gym? Scan the desk QR to check in"}
+              </span>
               {membership && (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3 py-1 text-sm backdrop-blur">
                   {membership.plan.name} ·{" "}
@@ -170,6 +190,22 @@ export default async function MemberToday() {
           </Link>
         </div>
       </section>
+
+      {unpaid._count > 0 && (
+        <Link
+          href="/member/profile#payments"
+          className="border-primary/40 bg-primary/5 hover:bg-primary/10 flex items-center justify-between gap-3 rounded-xl border p-4 text-sm transition-colors"
+        >
+          <span>
+            <b>Fee pending: {formatInr(unpaid._sum.pricePaidInr ?? 0)}</b>
+            <span className="text-muted-foreground">
+              {" "}
+              · pay by UPI in a tap
+            </span>
+          </span>
+          <span className="text-primary font-medium">Pay now →</span>
+        </Link>
+      )}
 
       {/* Today's workout */}
       {planDay && (

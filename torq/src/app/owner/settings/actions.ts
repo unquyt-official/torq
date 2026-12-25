@@ -13,6 +13,7 @@ import {
 } from "@/lib/forms";
 import { syncLoginEmail } from "@/lib/logins";
 import { requireOwner } from "@/lib/owner";
+import { UPI_ID_RE } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
 
 const gymSchema = z.object({
@@ -21,7 +22,26 @@ const gymSchema = z.object({
   phone: optionalPhone(),
   address: optionalText(200),
   graceDays: optionalNumber(3, 5, "Grace period"), // missing = keep current
+  // Missing = keep current; empty = clear.
+  upiId: z
+    .string()
+    .trim()
+    .refine(
+      (v) => !v || UPI_ID_RE.test(v),
+      "Looks like name@bank, e.g. ironcore@okhdfcbank",
+    )
+    .optional(),
+  gstin: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .refine(
+      (v) => !v || GSTIN_RE.test(v),
+      "15 characters, e.g. 27ABCDE1234F1Z5",
+    )
+    .optional(),
 });
+const GSTIN_RE = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
 
 export async function saveGym(
   _prev: FormState,
@@ -30,7 +50,7 @@ export async function saveGym(
   const { gymId } = await requireOwner();
   const parsed = gymSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return fieldErrors(parsed.error);
-  const { name, city, phone, address, graceDays } = parsed.data;
+  const { name, city, phone, address, graceDays, upiId, gstin } = parsed.data;
   await prisma.gym.update({
     where: { id: gymId },
     data: {
@@ -39,6 +59,8 @@ export async function saveGym(
       phone: phone ?? null,
       address: address ?? null,
       ...(graceDays != null && { graceDays: Math.round(graceDays) }),
+      ...(upiId !== undefined && { upiId: upiId || null }),
+      ...(gstin !== undefined && { gstin: gstin || null }),
     },
   });
   revalidatePath("/", "layout"); // gym name shows in every header

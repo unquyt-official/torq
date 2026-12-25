@@ -22,6 +22,9 @@ import { bestDiscount, type DiscountCandidate } from "@/lib/pricing";
 import { NativeSelect } from "@/components/native-select";
 import { Input } from "@/components/ui/input";
 import { addMembership, cancelMembership } from "./actions";
+import { MarkPaid } from "../fees/mark-paid";
+import { invoiceLabel } from "@/lib/payments";
+import Link from "next/link";
 
 export type MembershipRow = {
   id: string;
@@ -31,6 +34,9 @@ export type MembershipRow = {
   status: "ACTIVE" | "EXPIRED" | "FROZEN" | "CANCELLED";
   price: string;
   note: string | null;
+  paid: string | null; // "Paid 24 Dec 2026 · UPI", null = pending
+  invoiceNo: number | null;
+  claimed: boolean; // member says they paid
 };
 
 export type PlanOption = { value: string; label: string; priceInr: number };
@@ -239,6 +245,20 @@ export function MembershipPanel({
               )}
             </div>
           )}
+          <label className="grid gap-1.5 text-sm font-medium sm:max-w-xs">
+            Payment
+            <NativeSelect
+              name="payment"
+              defaultValue="UPI"
+              options={[
+                { value: "UPI", label: "Paid now · UPI" },
+                { value: "CASH", label: "Paid now · Cash" },
+                { value: "CARD", label: "Paid now · Card" },
+                { value: "BANK", label: "Paid now · Bank transfer" },
+                { value: "LATER", label: "Not paid yet (collect later)" },
+              ]}
+            />
+          </label>
           <FormStatus state={addState} />
           <SubmitButton
             disabled={!plans.length}
@@ -270,6 +290,32 @@ export function MembershipPanel({
                     <p className="text-muted-foreground">
                       {m.start} → {m.end}
                     </p>
+                    {m.paid ? (
+                      <p className="text-muted-foreground text-xs">
+                        {m.paid}
+                        {m.invoiceNo != null && (
+                          <>
+                            {" · "}
+                            <Link
+                              href={`/invoice/${m.id}`}
+                              className="text-primary underline-offset-4 hover:underline"
+                            >
+                              {invoiceLabel(m.invoiceNo)}
+                            </Link>
+                          </>
+                        )}
+                      </p>
+                    ) : (
+                      m.status !== "CANCELLED" && (
+                        <div className="mt-1.5 grid gap-1.5">
+                          <p className="text-destructive text-xs font-medium">
+                            Payment pending
+                            {m.claimed && " · member says they paid by UPI"}
+                          </p>
+                          <MarkPaid membershipId={m.id} />
+                        </div>
+                      )
+                    )}
                   </div>
                   {m.status === "ACTIVE" ? (
                     <form action={cancel}>

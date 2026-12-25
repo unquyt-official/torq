@@ -31,7 +31,9 @@ export type NotificationKind =
   | "meal_plan"
   | "referral_joined"
   | "rating"
-  | "deactivated";
+  | "deactivated"
+  | "payment_claimed"
+  | "payment_received";
 
 type NewNotification = {
   recipientId: string;

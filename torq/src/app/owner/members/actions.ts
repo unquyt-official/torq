@@ -28,6 +28,7 @@ import {
 import { trainerReward } from "@/lib/referrals";
 import { requireOwner } from "@/lib/owner";
 import { notify } from "@/lib/notifications";
+import { nextInvoiceNo } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
 
 const memberSchema = z.object({
@@ -201,6 +202,7 @@ const membershipSchema = z.object({
   referralId: optionalUuid(),
   manualType: optionalEnum(["PCT", "FLAT"]),
   manualValue: optionalNumber(0, 500000, "Discount"),
+  payment: z.enum(["UPI", "CASH", "CARD", "BANK", "LATER"]).default("UPI"),
 });
 
 export async function addMembership(
@@ -218,6 +220,7 @@ export async function addMembership(
     referralId,
     manualType,
     manualValue,
+    payment,
   } = parsed.data;
 
   const [member, plan, offer, referral] = await Promise.all([
@@ -287,8 +290,12 @@ export async function addMembership(
   const reward = usedReferral ? trainerReward(gym, price.pricePaidInr) : 0;
   try {
     await prisma.$transaction(async (tx) => {
+      const paid = payment !== "LATER";
       await tx.membership.create({
         data: {
+          paidAt: paid ? new Date() : null,
+          paymentMethod: paid ? payment : null,
+          invoiceNo: paid ? await nextInvoiceNo(tx, gymId) : null,
           gymId,
           memberId,
           planId,
@@ -327,9 +334,11 @@ export async function addMembership(
   revalidatePath(`/owner/members/${memberId}`);
   revalidatePath("/owner/members");
   const paid = `₹${price.pricePaidInr.toLocaleString("en-IN")}`;
-  const msg = price.applied
-    ? `${plan.name} membership added: ${paid} after ${price.applied.note}.`
-    : `${plan.name} membership added: ${paid}.`;
+  const msg =
+    (price.applied
+      ? `${plan.name} membership added: ${paid} after ${price.applied.note}.`
+      : `${plan.name} membership added: ${paid}.`) +
+    (payment === "LATER" ? " Payment marked as pending." : "");
   return {
     success: member.isActive
       ? msg
