@@ -17,7 +17,7 @@ import { prisma } from "@/lib/prisma";
 import { referralStatus } from "@/lib/referral-status";
 import { ReferralForm } from "./referral-form";
 
-export const metadata: Metadata = { title: "Referrals · Torq" };
+export const metadata: Metadata = { title: "Referrals · UnQuyt" };
 
 const monthsLabel = (m: number) =>
   ({ 1: "Monthly", 3: "Quarterly", 6: "Half-yearly", 12: "Annual" })[m] ??

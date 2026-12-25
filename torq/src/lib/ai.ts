@@ -8,7 +8,7 @@ import { effectiveGoals } from "@/lib/goals";
 import { DIET_LABELS, GENDER_LABELS, GOAL_LABELS } from "@/lib/labels";
 
 /**
- * AI goes through the Torq API's gateway (Django). It picks the provider the
+ * AI goes through the UnQuyt API's gateway (Django). It picks the provider the
  * Superadmin chose (Gemini by default; Claude or any OpenAI-compatible API),
  * enforces each person's daily token limit and the gym's monthly budget, and
  * records usage. Failures come back as friendly messages, never exceptions.

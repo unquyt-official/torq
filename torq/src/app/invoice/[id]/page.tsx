@@ -14,7 +14,7 @@ import {
 import { prisma } from "@/lib/prisma";
 import { PrintButton } from "./print-button";
 
-export const metadata: Metadata = { title: "Invoice · Torq" };
+export const metadata: Metadata = { title: "Invoice · UnQuyt" };
 
 /** Printable invoice. Visible to the gym's owners and to the member it belongs to. */
 export default async function InvoicePage({

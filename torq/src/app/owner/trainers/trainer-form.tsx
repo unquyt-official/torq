@@ -47,7 +47,7 @@ export function TrainerForm({
         name="email"
         type="email"
         defaultValue={trainer?.email ?? ""}
-        hint="Needed if they'll log in to Torq"
+        hint="Needed if they'll log in to UnQuyt"
         errors={fe?.email}
       />
       <FormStatus state={state} />

@@ -17,7 +17,7 @@ import { SESSION_COOKIE, verifySession } from "@/lib/session";
 /**
  * The signed-in user's id for this request, or null.
  *
- * The session JWT (issued by the Torq API) is verified locally. Its token
+ * The session JWT (issued by the UnQuyt API) is verified locally. Its token
  * version must match AuthUser.tokenVersion, so a password change or
  * "sign out everywhere" ends old sessions at once. Deactivated people are
  * locked out via Profile.isActive in requireProfile().
@@ -38,7 +38,7 @@ export const getAuthUser = cache(async () => {
   return { id: claims.sub };
 });
 
-/** The Torq profile (with gym) for the signed-in user, or null. */
+/** The UnQuyt profile (with gym) for the signed-in user, or null. */
 export const getCurrentProfile = cache(async () => {
   const user = await getAuthUser();
   if (!user) return null;
@@ -75,7 +75,7 @@ export async function requireProfile(roles?: Role[]): Promise<CurrentProfile> {
   if (!profile || !profile.isActive) redirect("/login");
   if (roles && !roles.includes(profile.role))
     redirect(homePathFor(profile.role));
-  // Torq suspended this gym: nobody in it can use the app until it's lifted.
+  // UnQuyt suspended this gym: nobody in it can use the app until it's lifted.
   if (profile.gym?.suspendedAt && profile.role !== "PLATFORM_ADMIN")
     redirect("/suspended");
   return profile;

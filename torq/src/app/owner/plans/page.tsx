@@ -18,7 +18,7 @@ import { requireOwner } from "@/lib/owner";
 import { prisma } from "@/lib/prisma";
 import { PlanForm } from "./plan-form";
 
-export const metadata: Metadata = { title: "Membership plans · Torq" };
+export const metadata: Metadata = { title: "Membership plans · UnQuyt" };
 
 export default async function PlansPage() {
   const { gymId } = await requireOwner();

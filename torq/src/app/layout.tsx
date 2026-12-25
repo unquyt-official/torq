@@ -29,13 +29,13 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Torq — Gym Management & AI Coaching",
+  title: "UnQuyt — Gym Management & AI Coaching",
   description:
     "Members, workouts, meal plans, attendance and fees for independent gyms — in one place.",
-  applicationName: "Torq",
+  applicationName: "UnQuyt",
   appleWebApp: {
     capable: true,
-    title: "Torq",
+    title: "UnQuyt",
     statusBarStyle: "black-translucent",
   },
 };

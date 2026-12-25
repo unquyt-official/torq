@@ -5,20 +5,20 @@ import { Logo } from "@/components/logo";
 import { DemoButtons } from "./demo-buttons";
 
 export const metadata: Metadata = {
-  title: "Try the Torq demo",
+  title: "Try the UnQuyt demo",
   description:
-    "Explore Torq as a gym owner, trainer or member. No sign-up needed.",
+    "Explore UnQuyt as a gym owner, trainer or member. No sign-up needed.",
 };
 
 export default function DemoPage() {
   return (
     <main className="mx-auto grid w-full max-w-5xl gap-8 px-4 py-10">
-      <Link href="/" aria-label="Torq home">
+      <Link href="/" aria-label="UnQuyt home">
         <Logo />
       </Link>
       <div className="grid gap-2">
         <h1 className="text-4xl font-extrabold uppercase">
-          Try Torq, no sign-up
+          Try UnQuyt, no sign-up
         </h1>
         <p className="text-muted-foreground max-w-2xl">
           Step into a sample gym with real-looking members, fees and progress.

@@ -27,7 +27,7 @@ import { prisma } from "@/lib/prisma";
 import { waLink } from "@/lib/whatsapp";
 import { MarkPaid } from "./mark-paid";
 
-export const metadata: Metadata = { title: "Fees · Torq" };
+export const metadata: Metadata = { title: "Fees · UnQuyt" };
 
 export default async function FeesPage() {
   const { owner, gymId } = await requireOwner();
@@ -119,7 +119,7 @@ export default async function FeesPage() {
             <ul className="divide-y">
               {pending.map((m) => {
                 const amount = formatInr(m.pricePaidInr ?? 0);
-                const ask = `Hi ${m.member.fullName.split(" ")[0]}, your ${m.plan.name} membership at ${gym.name} (${amount}) is pending.${gym.upiId ? ` Pay by UPI to ${gym.upiId}, or open the Torq app → Profile → Pay now.` : ""} Thank you!`;
+                const ask = `Hi ${m.member.fullName.split(" ")[0]}, your ${m.plan.name} membership at ${gym.name} (${amount}) is pending.${gym.upiId ? ` Pay by UPI to ${gym.upiId}, or open the UnQuyt app → Profile → Pay now.` : ""} Thank you!`;
                 return (
                   <li
                     key={m.id}

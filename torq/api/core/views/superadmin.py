@@ -199,7 +199,7 @@ def _update_gym(g: Gym, d: dict, by: str):
             raise ApiError(400, "compUntil must be a date (YYYY-MM-DD).")
     if "suspend" in d:
         if d["suspend"]:
-            g.suspended_at, g.suspend_reason = utcnow(), (str(d.get("reason") or "") or "Suspended by Torq")[:200]
+            g.suspended_at, g.suspend_reason = utcnow(), (str(d.get("reason") or "") or "Suspended by UnQuyt")[:200]
         else:
             g.suspended_at, g.suspend_reason = None, None
     if "riskStatus" in d:
@@ -305,7 +305,7 @@ def ai_test(request):
     try:
         out = ai.complete(profile=request.caller.profile, gym=None, feature="superadmin_test",
                           system="You are a connectivity check. Reply with one short sentence.",
-                          messages=[{"role": "user", "content": "Say hello to the Torq superadmin."}], max_tokens=200)
+                          messages=[{"role": "user", "content": "Say hello to the UnQuyt superadmin."}], max_tokens=200)
     except ai.AiError as e:
         return {"ok": False, "error": e.message}
     return {"ok": True, "text": out["text"][:300], "provider": out["provider"], "model": out["model"], "usage": out["usage"]}

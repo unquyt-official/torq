@@ -21,7 +21,7 @@ const firstIssue = (e: z.ZodError) => {
   return i ? i.message : "Please check the plan.";
 };
 
-/** Every exercise in the plan must be Torq's or this gym's own. */
+/** Every exercise in the plan must be UnQuyt's or this gym's own. */
 async function exercisesAllowed(plan: PlanInput, gymId: string) {
   const ids = [
     ...new Set(plan.days.flatMap((d) => d.exercises.map((e) => e.exerciseId))),

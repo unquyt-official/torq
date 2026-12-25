@@ -174,7 +174,7 @@ export default async function GymDetailPage({
             <p>
               GSTIN:{" "}
               {g.gstin
-                ? `${g.gstin} ${g.gstVerified ? "✓ valid" : "(not checked)"}`
+                ? g.gstin
                 : "none"}
             </p>
             {g.riskNotes && (

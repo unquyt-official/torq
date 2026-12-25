@@ -31,7 +31,7 @@ import { requireOwner } from "@/lib/owner";
 import { prisma } from "@/lib/prisma";
 import { cn } from "@/lib/utils";
 
-export const metadata: Metadata = { title: "Members · Torq" };
+export const metadata: Metadata = { title: "Members · UnQuyt" };
 
 const PAGE_SIZE = 20;
 const STATUS_FILTERS = [

@@ -18,7 +18,7 @@ import { requireOwner } from "@/lib/owner";
 import { prisma } from "@/lib/prisma";
 import { PrintPoster, RotateCode } from "./buttons";
 
-export const metadata: Metadata = { title: "Check-in · Torq" };
+export const metadata: Metadata = { title: "Check-in · UnQuyt" };
 
 export default async function CheckinDeskPage() {
   const { owner, gymId } = await requireOwner();

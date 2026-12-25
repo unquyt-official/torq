@@ -7,7 +7,7 @@ import { prisma } from "@/lib/prisma";
  * If WhatsApp Business (Meta Cloud API) credentials are configured it is sent
  * automatically; otherwise it waits for the owner to send it with one tap.
  *
- * Business-initiated messages must use a Meta-approved template. Torq uses ONE
+ * Business-initiated messages must use a Meta-approved template. UnQuyt uses ONE
  * template with a single body variable {{1}} that carries the message text:
  *   WHATSAPP_TOKEN, WHATSAPP_PHONE_NUMBER_ID, WHATSAPP_TEMPLATE (+ WHATSAPP_TEMPLATE_LANG, default "en")
  */

@@ -29,7 +29,7 @@ import { trainerRating } from "@/lib/ratings";
 import { RateTrainer, StarsBadge } from "@/components/star-rating";
 import { QuickLog } from "./quick-log";
 
-export const metadata: Metadata = { title: "Today · Torq" };
+export const metadata: Metadata = { title: "Today · UnQuyt" };
 
 function greeting(): string {
   const hour = Number(

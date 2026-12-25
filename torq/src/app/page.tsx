@@ -75,15 +75,15 @@ const STEPS = [
 const FAQ = [
   {
     q: "Do my members need to download an app?",
-    a: "No. Torq opens in any phone browser and can be added to the home screen like an app. It works on cheap Android phones too.",
+    a: "No. UnQuyt opens in any phone browser and can be added to the home screen like an app. It works on cheap Android phones too.",
   },
   {
     q: "What happens after the free trial?",
-    a: "Pick a plan and pay by UPI AutoPay or card. If you don't, your members and trainers can still use Torq while you decide; only the owner tools pause. Your data stays safe.",
+    a: "Pick a plan and pay by UPI AutoPay or card. If you don't, your members and trainers can still use UnQuyt while you decide; only the owner tools pause. Your data stays safe.",
   },
   {
     q: "How do member fees work?",
-    a: "Members pay straight to your UPI ID. Torq never touches your gym's money; it tracks dues, sends WhatsApp reminders and makes invoices.",
+    a: "Members pay straight to your UPI ID. UnQuyt never touches your gym's money; it tracks dues, sends WhatsApp reminders and makes invoices.",
   },
   {
     q: "What does the AI Coach do?",
@@ -137,7 +137,7 @@ export default function Home() {
           members.
         </h1>
         <p className="text-muted-foreground mt-6 max-w-2xl text-lg text-pretty">
-          Torq puts members, workouts, meal plans, attendance and fees in one
+          UnQuyt puts members, workouts, meal plans, attendance and fees in one
           place, with an AI coach that writes personalised plans in seconds.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
@@ -278,7 +278,7 @@ export default function Home() {
       </section>
 
       <footer className="text-muted-foreground flex flex-wrap justify-center gap-4 border-t py-6 text-sm">
-        <span>© 2026 Torq</span>
+        <span>© 2026 UnQuyt</span>
         <Link href="/login" className="hover:underline">
           Member & trainer login
         </Link>

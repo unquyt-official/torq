@@ -1,5 +1,5 @@
 """
-Torq's own billing with Razorpay: subscriptions (plans) and payment links (usage
+UnQuyt's own billing with Razorpay: subscriptions (plans) and payment links (usage
 overage / manual charges). Idempotent end to end:
   - checkout: one BillingIntent per Idempotency-Key, gym row locked, live checkout reused;
   - webhooks: each X-Razorpay-Event-Id applied once (RazorpayEvent), inside one transaction;
@@ -63,7 +63,7 @@ def plan_id_for(cfg: dict, plan: str, cycle: str) -> str:
     if saved and saved.amount == amount:
         return saved.plan_id  # a price change creates a new plan; old subscribers keep theirs
     p = rzp("/plans", {"period": "yearly" if cycle == "YEARLY" else "monthly", "interval": 1,
-                       "item": {"name": f"Torq {cfg['plans'][plan]['name']} ({cycle.lower()})", "amount": amount, "currency": "INR"}})
+                       "item": {"name": f"UnQuyt {cfg['plans'][plan]['name']} ({cycle.lower()})", "amount": amount, "currency": "INR"}})
     RazorpayPlan.objects.update_or_create(key=key, defaults={"plan_id": p["id"], "amount": amount})
     return p["id"]
 
@@ -177,7 +177,7 @@ def _reward_referrer(gym: Gym):
         ref.trial_ends_at = max(ref.trial_ends_at, utcnow()) + timedelta(days=30)
         ref.save()
     alerts.notify_owners(ref.id, "🎁 You earned a free month",
-                         f"{gym.name} joined Torq with your invite. " + ("We'll refund one month of your subscription." if paying else "Your free period was extended by 30 days."),
+                         f"{gym.name} joined UnQuyt with your invite. " + ("We'll refund one month of your subscription." if paying else "Your free period was extended by 30 days."),
                          key=f"ref-reward-{gym.id}")
     if paying:
         alerts.raise_alert(f"ref-refund:{gym.id}", "referral_refund", f"Refund one month to {ref.name}",
@@ -223,18 +223,18 @@ def _apply(evt: dict) -> str:
                                                amount_paise=int(pay["amount"]), plan=plan, period_end=period_end)
             except IntegrityError:
                 return "active"  # this payment was already recorded
-            alerts.notify_owners(gym.id, "Torq subscription paid",
-                                 f"₹{int(pay['amount']) / 100:,.0f} received for Torq {cfg_plans[plan]['name']}. Thank you!", key=f"paid-{pay['id']}")
+            alerts.notify_owners(gym.id, "UnQuyt subscription paid",
+                                 f"₹{int(pay['amount']) / 100:,.0f} received for UnQuyt {cfg_plans[plan]['name']}. Thank you!", key=f"paid-{pay['id']}")
             alerts.raise_alert(f"paid:{pay['id']}", "payment", f"{gym.name} paid ₹{int(pay['amount']) / 100:,.0f}",
-                               f"Torq {cfg_plans[plan]['name']} ({cycle.lower()}).", "info", gym.id)
+                               f"UnQuyt {cfg_plans[plan]['name']} ({cycle.lower()}).", "info", gym.id)
             _reward_referrer(gym)
         return "active"
     if name in ("subscription.pending", "subscription.halted"):
         gym.sub_status = "PAST_DUE"
         gym.save()
         day = period_end.strftime("%Y-%m-%d") if period_end else ""
-        alerts.notify_owners(gym.id, "Torq payment failed",
-                             "We couldn't charge your Torq subscription. Update your UPI or card from the Billing page to avoid interruption.",
+        alerts.notify_owners(gym.id, "UnQuyt payment failed",
+                             "We couldn't charge your UnQuyt subscription. Update your UPI or card from the Billing page to avoid interruption.",
                              key=f"past-due-{sub['id']}-{day}")
         alerts.raise_alert(f"past-due:{sub['id']}:{day}", "payment_failed", f"Payment failed: {gym.name}",
                            "Razorpay couldn't charge their subscription. It retries automatically.", "warning", gym.id)
@@ -312,7 +312,7 @@ def bill_overage(gym: Gym, period: str, created_by: str = "system", force: bool 
     try:
         with transaction.atomic():
             charge = OverageCharge.objects.create(gym_id=gym.id, idempotency_key=key, period=period, kind="OVERAGE",
-                                                  description=f"Torq usage beyond your plan, {period}", lines=lines,
+                                                  description=f"UnQuyt usage beyond your plan, {period}", lines=lines,
                                                   amount_paise=total, created_by=created_by)
     except IntegrityError:
         return OverageCharge.objects.get(idempotency_key=key)  # already billed for this month
@@ -365,6 +365,6 @@ def send_charge(charge_id) -> OverageCharge:
             link = items[0]
         charge.razorpay_link_id, charge.razorpay_link_url, charge.status = link["id"], link.get("short_url"), "SENT"
         charge.save()
-    alerts.notify_owners(gym.id, f"Torq bill: ₹{charge.amount_paise / 100:,.0f}", charge.description,
+    alerts.notify_owners(gym.id, f"UnQuyt bill: ₹{charge.amount_paise / 100:,.0f}", charge.description,
                          key=f"charge-{charge.id}", href="/owner/billing")
     return charge

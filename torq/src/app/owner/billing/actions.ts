@@ -9,7 +9,7 @@ import { isCycle, isPlanKey } from "@/lib/saas";
 type Result<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 
 /**
- * Starts (or switches) the gym's Torq subscription and returns Razorpay's
+ * Starts (or switches) the gym's UnQuyt subscription and returns Razorpay's
  * payment page. `attempt` is an idempotency key from the browser: double
  * clicks and retries get the same checkout, never a second mandate.
  */

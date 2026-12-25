@@ -30,7 +30,7 @@ export function BillingNotice({
           <Lock className="text-primary mx-auto size-10" />
           <h2 className="text-2xl font-bold">Choose a plan to continue</h2>
           <p className="text-muted-foreground">
-            Your Torq free trial or subscription has ended. Your data is safe,
+            Your UnQuyt free trial or subscription has ended. Your data is safe,
             and your members and trainers can still use the app. Pick a plan to
             get back to managing your gym.
           </p>
@@ -49,8 +49,8 @@ export function BillingNotice({
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-500 bg-amber-500/10 px-4 py-2 text-sm">
         <span>
           {pastDue
-            ? "Your last Torq payment failed. Update your payment to avoid interruption."
-            : `Your free trial ends in ${trialDaysLeft} day${trialDaysLeft === 1 ? "" : "s"}. Choose a plan to keep using Torq.`}
+            ? "Your last UnQuyt payment failed. Update your payment to avoid interruption."
+            : `Your free trial ends in ${trialDaysLeft} day${trialDaysLeft === 1 ? "" : "s"}. Choose a plan to keep using UnQuyt.`}
         </span>
         <Link href="/owner/billing" className={buttonVariants({ size: "sm" })}>
           {pastDue ? "Fix payment" : "Choose a plan"}

@@ -5,7 +5,7 @@ import { PlanEditorPage } from "@/app/coach/plan-editor-page";
 import { requireOwner } from "@/lib/owner";
 import { prisma } from "@/lib/prisma";
 
-export const metadata: Metadata = { title: "Workout plan · Torq" };
+export const metadata: Metadata = { title: "Workout plan · UnQuyt" };
 
 export default async function OwnerPlanPage({
   params,

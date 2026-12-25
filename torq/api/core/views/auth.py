@@ -105,7 +105,7 @@ def internal_login(request, user_id):
     if request.json.get("email"):
         email = str(request.json["email"]).strip().lower()
         if AuthUser.objects.filter(email=email).exclude(id=user.id).exists():
-            raise ApiError(409, "This email already has a Torq login.", code="email_taken")
+            raise ApiError(409, "This email already has an UnQuyt login.", code="email_taken")
         user.email = email
         user.save(update_fields=["email"])
     if request.json.get("password"):

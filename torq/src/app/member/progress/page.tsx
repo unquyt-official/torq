@@ -30,7 +30,7 @@ import { getHistory, streak, weightSeries } from "@/lib/tracking";
 import { cn } from "@/lib/utils";
 import { WeightForm } from "./weight-form";
 
-export const metadata: Metadata = { title: "Progress · Torq" };
+export const metadata: Metadata = { title: "Progress · UnQuyt" };
 
 export default async function ProgressPage() {
   const member = await requireProfile(["MEMBER"]);

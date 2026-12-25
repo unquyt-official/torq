@@ -7,7 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { gymAccess, planInfo } from "@/lib/saas";
 
 /**
- * Billing and limits come from the Torq API (Django), which applies the plan,
+ * Billing and limits come from the UnQuyt API (Django), which applies the plan,
  * the Superadmin's overrides, suspension and overage mode. Razorpay checkout
  * and webhooks live there too (see api/core/services/billing.py).
  */
@@ -35,7 +35,7 @@ export const getGymAccess = cache(async (gymId: string): Promise<GymAccess> => {
   });
   if (res.ok) return res;
   // API unreachable: work out the basics locally so pages still load.
-  console.warn("Torq API unavailable, using local plan check:", res.error);
+  console.warn("UnQuyt API unavailable, using local plan check:", res.error);
   const gym = await prisma.gym.findUniqueOrThrow({ where: { id: gymId } });
   const a = gymAccess(gym);
   return {

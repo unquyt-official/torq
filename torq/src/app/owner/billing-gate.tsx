@@ -3,7 +3,7 @@ import { requireOwner } from "@/lib/owner";
 import { prisma } from "@/lib/prisma";
 import { BillingNotice } from "./billing-notice";
 
-/** Loads the gym's Torq billing state for the banner / lock screen. */
+/** Loads the gym's UnQuyt billing state for the banner / lock screen. */
 export async function BillingGate() {
   const { gymId } = await requireOwner();
   const [access, gym] = await Promise.all([

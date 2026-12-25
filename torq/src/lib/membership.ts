@@ -1,6 +1,6 @@
 /**
  * Membership dates are calendar days (stored as UTC midnight).
- * "Today" is the gym's local day: Torq's gyms are in India, so IST.
+ * "Today" is the gym's local day: UnQuyt's gyms are in India, so IST.
  */
 
 const DAY_MS = 24 * 60 * 60 * 1000;

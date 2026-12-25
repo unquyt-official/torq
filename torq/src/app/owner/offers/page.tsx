@@ -21,7 +21,7 @@ import { OfferForm } from "./offer-form";
 import { ShareBox } from "./share-box";
 import { ReferralList } from "./referral-list";
 
-export const metadata: Metadata = { title: "Offers · Torq" };
+export const metadata: Metadata = { title: "Offers · UnQuyt" };
 
 export default async function OffersPage() {
   const { owner, gymId } = await requireOwner();

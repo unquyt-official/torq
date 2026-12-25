@@ -1,5 +1,5 @@
 /**
- * Torq session cookie: a JWT issued by the Torq API (Django, /api) and signed
+ * UnQuyt session cookie: a JWT issued by the UnQuyt API (Django, /api) and signed
  * with AUTH_JWT_SECRET (HS256). Verified locally here, with no network call,
  * by both the proxy and the data access layer. Works in any JS runtime.
  */

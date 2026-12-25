@@ -19,7 +19,7 @@ import { requireOwner } from "@/lib/owner";
 import { prisma } from "@/lib/prisma";
 import { TrainerForm } from "./trainer-form";
 
-export const metadata: Metadata = { title: "Trainers · Torq" };
+export const metadata: Metadata = { title: "Trainers · UnQuyt" };
 
 export default async function TrainersPage() {
   const { gymId } = await requireOwner();

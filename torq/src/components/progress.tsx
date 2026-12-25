@@ -4,7 +4,7 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 
 /**
- * Torq's loading feedback, in the gym's accent colour:
+ * UnQuyt's loading feedback, in the gym's accent colour:
  *  - <TorqProgressBar/>: a "torque gauge" bar across the top while a page
  *    loads or any action is waiting for the server.
  *  - <Spinner/>: a spinning weight plate, used inside buttons.
@@ -159,7 +159,7 @@ export function Spinner({ className = "size-4" }: { className?: string }) {
   );
 }
 
-/** Full-area loader for slow sections: the Torq mark lifting, with a message. */
+/** Full-area loader for slow sections: the UnQuyt mark lifting, with a message. */
 export function TorqLoader({ label = "Loading…" }: { label?: string }) {
   return (
     <div
@@ -167,7 +167,7 @@ export function TorqLoader({ label = "Loading…" }: { label?: string }) {
       className="text-muted-foreground flex flex-col items-center justify-center gap-3 py-16 text-sm"
     >
       <span className="torq-lift bg-primary text-primary-foreground font-heading grid size-12 place-items-center rounded-xl text-xl font-extrabold italic">
-        T.
+        U.
       </span>
       <span>{label}</span>
     </div>

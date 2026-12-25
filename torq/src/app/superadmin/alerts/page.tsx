@@ -14,7 +14,7 @@ export default async function AlertsPage() {
     <div className="grid gap-6">
       <PageHeader
         title="Alerts"
-        description={`${res.unread} unread. Limit crossings, overage bills, payments, failed payments and possible duplicate signups. Each is emailed to you once when email is set up.`}
+        description={`${res.unread} unread. Limit crossings, overage bills, payments, failed payments and new signups. Each is emailed to you once when email is set up.`}
       />
       <AlertList alerts={res.alerts} />
     </div>

@@ -38,7 +38,7 @@ class Caller:
 def issue_token(user: AuthUser) -> str:
     if not settings.AUTH_JWT_SECRET:
         log.error("AUTH_JWT_SECRET is not set: logins cannot be signed")
-        raise ApiError(503, "Torq's server isn't fully set up (AUTH_JWT_SECRET is missing). Please tell the Torq team.", code="server_setup")
+        raise ApiError(503, "UnQuyt's server isn't fully set up (AUTH_JWT_SECRET is missing). Please tell the UnQuyt team.", code="server_setup")
     now = utcnow()
     return jwt.encode(
         {"sub": str(user.id), "tv": user.token_version, "iat": now, "exp": now + timedelta(days=SESSION_DAYS)},
@@ -124,7 +124,7 @@ def endpoint(methods=("GET",), auth="user", roles=None):
             except OperationalError:  # database unreachable or out of connections
                 log.exception("Database unavailable in %s", fn.__name__)
                 return JsonResponse(
-                    {"error": "Torq is very busy right now. Please try again in a minute.", "code": "db_unavailable"},
+                    {"error": "UnQuyt is very busy right now. Please try again in a minute.", "code": "db_unavailable"},
                     status=503,
                 )
             except Exception:  # never leak internals to the app

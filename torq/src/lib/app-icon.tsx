@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-/** Torq app icon: orange square with a bold "T." kept inside the maskable safe zone. */
+/** UnQuyt app icon: orange square with a bold "U." kept inside the maskable safe zone. */
 export function appIcon(size: number) {
   return new ImageResponse(
     <div
@@ -18,7 +18,7 @@ export function appIcon(size: number) {
         letterSpacing: -size * 0.02,
       }}
     >
-      T<span style={{ color: "#0f0f10" }}>.</span>
+      U<span style={{ color: "#0f0f10" }}>.</span>
     </div>,
     { width: size, height: size },
   );

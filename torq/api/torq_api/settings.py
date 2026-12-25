@@ -1,4 +1,4 @@
-"""Torq API settings. Everything comes from environment variables (.env locally)."""
+"""UnQuyt API settings. Everything comes from environment variables (.env locally)."""
 import os
 from pathlib import Path
 from urllib.parse import parse_qsl, unquote, urlparse
@@ -37,13 +37,19 @@ def _db_from_url(url: str) -> dict:
         return {"ENGINE": "django.db.backends.postgresql", "NAME": "torq"}
     u = urlparse(url)
     query = {k: v for k, v in parse_qsl(u.query) if k not in ("pgbouncer", "connection_limit", "schema")}
+    port = u.port or 5432
+    # Supabase's session pool (5432) allows only ~15 clients and fills up under
+    # serverless traffic ("max clients reached"). Requests use the transaction
+    # pool (6543) on the same host instead; set DB_SESSION_POOL=1 to opt out.
+    if (u.hostname or "").endswith(".pooler.supabase.com") and port == 5432 and env("DB_SESSION_POOL") != "1":
+        port = 6543
     return {
         "ENGINE": "django.db.backends.postgresql",
         "NAME": (u.path or "/postgres").lstrip("/"),
         "USER": unquote(u.username or ""),
         "PASSWORD": unquote(u.password or ""),
         "HOST": u.hostname or "",
-        "PORT": str(u.port or 5432),
+        "PORT": str(port),
         "CONN_MAX_AGE": 0,  # serverless: no persistent connections
         # Transaction pooler (pgbouncer/Supavisor): no server-side cursors or prepared statements.
         "DISABLE_SERVER_SIDE_CURSORS": True,

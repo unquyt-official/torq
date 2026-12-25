@@ -109,15 +109,15 @@ def entitlements(gym: Gym, cfg: dict | None = None, with_usage: bool = True) -> 
 def member_limit_error(gym: Gym) -> str | None:
     e = entitlements(gym)
     if e["suspended"]:
-        return "This gym is suspended. Contact Torq support."
+        return "This gym is suspended. Contact UnQuyt support."
     if e["locked"]:
-        return "Your Torq trial or subscription has ended. Choose a plan on the Billing page to add members."
+        return "Your UnQuyt trial or subscription has ended. Choose a plan on the Billing page to add members."
     if e["memberLimit"] is None or e["activeMembers"] < e["memberLimit"]:
         return None
     if gym.overage_mode == "CHARGE":
         return None  # allowed; billed as overage at month end
     return (f"Your {e['plan']['name']} plan allows {e['memberLimit']} active members. "
-            "Upgrade on the Billing page, or ask Torq to raise your limit.")
+            "Upgrade on the Billing page, or ask UnQuyt to raise your limit.")
 
 
 def _threshold_alerts(gym: Gym, what: str, used: int, limit: int | None, period: str):

@@ -1,5 +1,5 @@
 /**
- * Seeds Torq's built-in exercise library and workout templates.
+ * Seeds UnQuyt's built-in exercise library and workout templates.
  * Idempotent: safe to run any number of times (upserts by stable `key`).
  *
  *   npm run db:seed

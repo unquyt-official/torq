@@ -51,7 +51,7 @@
 }
 
 /* ------------------------------------------------------------------
-   Torq themes: monochromatic. Each theme is ONE hue (--h) and a colour
+   UnQuyt themes: monochromatic. Each theme is ONE hue (--h) and a colour
    strength (--c). Every surface, border, text and accent is a tint or
    shade of that hue, so the whole app reads as one colour family.
    html[data-accent] picks the hue; html.dark switches light/dark.
@@ -302,7 +302,7 @@
   }
 }
 
-/* ---------- Torq loaders (components/progress.tsx) ---------- */
+/* ---------- UnQuyt loaders (components/progress.tsx) ---------- */
 .torq-bar {
   background: linear-gradient(90deg, color-mix(in oklch, var(--primary), transparent 40%), var(--primary));
   box-shadow: 0 0 10px var(--primary), 0 0 4px var(--primary);

@@ -1,4 +1,4 @@
-// Torq — database schema
+// UnQuyt — database schema
 // Auth is handled by Supabase Auth (auth.users). A Profile may exist without a login
 // (e.g. a member the owner added); Profile.userId links it to a Supabase auth user when it has one.
 // Every gym-owned record carries gymId so gyms never see each other's data.
@@ -105,7 +105,7 @@ model Gym {
   logoUpdatedAt DateTime? // cache-busts /api/gym-logo/<id>?v=...
   logo          GymLogo?
 
-  // Torq subscription (what the gym pays Torq; see lib/saas.ts)
+  // UnQuyt subscription (what the gym pays UnQuyt; see lib/saas.ts)
   saasPlan         String    @default("PRO") // STARTER | PRO | ELITE (chosen or trial plan)
   billingCycle     String    @default("MONTHLY") // MONTHLY | YEARLY
   subStatus        String    @default("TRIAL") // TRIAL | PENDING | SCHEDULED | ACTIVE | PAST_DUE | CANCELLED | ENDED
@@ -122,7 +122,7 @@ model Gym {
   referralRewardDue Boolean       @default(false) // referrer was already paying: refund a month by hand
   saasPayments      SaasPayment[]
 
-  // Verified business details (checked by the Torq API at signup / in Settings)
+  // Verified business details (checked by the UnQuyt API at signup / in Settings)
   pincode      String?
   state        String?
   addressCheck String? // VERIFIED | MISMATCH | UNVERIFIED (pincode service down)
@@ -412,7 +412,7 @@ model Notification {
   @@index([recipientId, createdAt])
 }
 
-/// Exercise library. gymId null = Torq's built-in library (identified by key);
+/// Exercise library. gymId null = UnQuyt's built-in library (identified by key);
 /// otherwise a gym's own custom exercise.
 model Exercise {
   id           String      @id @default(uuid()) @db.Uuid
@@ -432,7 +432,7 @@ model Exercise {
 }
 
 /// A weekly workout plan. memberId set = that member's plan;
-/// isTemplate = reusable template (gymId null = Torq's built-in templates).
+/// isTemplate = reusable template (gymId null = UnQuyt's built-in templates).
 model WorkoutPlan {
   id         String   @id @default(uuid()) @db.Uuid
   gymId      String?  @db.Uuid
@@ -671,7 +671,7 @@ model RazorpayPlan {
   createdAt DateTime @default(now())
 }
 
-/// Subscription payments gyms made to Torq (from Razorpay webhooks).
+/// Subscription payments gyms made to UnQuyt (from Razorpay webhooks).
 model SaasPayment {
   id                String    @id @default(uuid()) @db.Uuid
   gymId             String    @db.Uuid
@@ -686,7 +686,7 @@ model SaasPayment {
   @@index([gymId, paidAt])
 }
 
-// ---------- Torq API (Django) tables ----------
+// ---------- UnQuyt API (Django) tables ----------
 // Prisma owns the schema; the Django API in /api maps these with managed=False.
 
 /// A login. Replaces Supabase Auth. Profile.userId points here.

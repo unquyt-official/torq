@@ -44,7 +44,7 @@ import {
 import { requireOwner } from "@/lib/owner";
 import { prisma } from "@/lib/prisma";
 
-export const metadata: Metadata = { title: "Overview · Torq" };
+export const metadata: Metadata = { title: "Overview · UnQuyt" };
 
 export default async function OwnerHome() {
   const { owner, gymId } = await requireOwner();

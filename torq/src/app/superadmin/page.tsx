@@ -33,7 +33,7 @@ import { AlertList } from "./alerts/alert-list";
 import { DemoTools } from "./demo-tools";
 import { StatusBadges, UsageBar } from "./usage-bar";
 
-export const metadata: Metadata = { title: "Superadmin · Torq" };
+export const metadata: Metadata = { title: "Superadmin · UnQuyt" };
 
 type Overview = {
   stats: {
@@ -66,7 +66,7 @@ export default async function SuperadminHome() {
     <div className="grid gap-6">
       <PageHeader
         title="Superadmin"
-        description="Every gym on Torq: usage, limits, money and alerts."
+        description="Every gym on UnQuyt: usage, limits, money and alerts."
       />
       {(!res.ai.configured[res.ai.provider] || !res.billingConfigured) && (
         <p className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
@@ -123,7 +123,7 @@ export default async function SuperadminHome() {
           icon={AlertTriangle}
           label="Needs review"
           value={s.flagged}
-          hint="Possible duplicate signups"
+          hint="Gyms you marked for review"
         />
         <StatCard
           icon={CreditCard}

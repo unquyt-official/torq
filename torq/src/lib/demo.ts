@@ -52,7 +52,7 @@ function rng(seed: number) {
 }
 
 /**
- * Demo logins exist in the Torq API with an unguessable random password that
+ * Demo logins exist in the UnQuyt API with an unguessable random password that
  * nobody uses: visitors get a session from /v1/internal/demo-session instead.
  */
 async function ensureAuthUsers() {
@@ -104,7 +104,7 @@ export async function resetDemoGym() {
 
   const gym = await prisma.gym.create({
     data: {
-      name: "Torq Demo Gym",
+      name: "UnQuyt Demo Gym",
       slug: DEMO_SLUG,
       city: "Pune",
       phone: "9876543210",
@@ -324,7 +324,7 @@ export async function resetDemoGym() {
     ],
   });
 
-  // Workout plan from Torq's first built-in template, assigned by the trainer.
+  // Workout plan from UnQuyt's first built-in template, assigned by the trainer.
   const template = await prisma.workoutPlan.findFirst({
     where: { isTemplate: true, gymId: null },
     orderBy: { name: "asc" },
@@ -391,7 +391,7 @@ export async function resetDemoGym() {
       gymId,
       recipientId: owner.id,
       kind: "billing",
-      title: "Welcome to the Torq demo",
+      title: "Welcome to the UnQuyt demo",
       body: "Look around freely. Everything resets every day.",
     },
   });

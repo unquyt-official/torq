@@ -20,7 +20,7 @@ const bodySchema = z.object({
     .max(40),
 });
 
-const SYSTEM = `You are Torq's AI coach, chatting with a gym member in India through their gym's app.
+const SYSTEM = `You are UnQuyt's AI coach, chatting with a gym member in India through their gym's app.
 Answer questions about training, form, food, recovery and motivation, using the member's profile, plans and recent logs below.
 - Be warm, direct and brief: a few sentences or a short list. Use Indian foods and units (kg, roti, katori).
 - Their trainer owns their plans. Explain and encourage; for changes to the plan, suggest they ask their trainer.
@@ -72,7 +72,7 @@ export async function POST(req: Request) {
       .join("\n")}`,
   ].join("\n\n");
 
-  // The Torq API checks the plan, the member's daily limit and the gym's budget.
+  // The UnQuyt API checks the plan, the member's daily limit and the gym's budget.
   const reply = await aiText(
     "coach_chat",
     `${SYSTEM}\n\n${context}`,

@@ -11,7 +11,6 @@ import {
   optionalText,
   type FormState,
 } from "@/lib/forms";
-import { api } from "@/lib/api";
 import { syncLoginEmail } from "@/lib/logins";
 import { requireOwner } from "@/lib/owner";
 import { UPI_ID_RE } from "@/lib/payments";
@@ -32,17 +31,8 @@ const gymSchema = z.object({
       "Looks like name@bank, e.g. ironcore@okhdfcbank",
     )
     .optional(),
-  gstin: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .refine(
-      (v) => !v || GSTIN_RE.test(v),
-      "15 characters, e.g. 27ABCDE1234F1Z5",
-    )
-    .optional(),
+  gstin: z.string().trim().toUpperCase().max(15).optional(),
 });
-const GSTIN_RE = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
 
 export async function saveGym(
   _prev: FormState,
@@ -52,28 +42,11 @@ export async function saveGym(
   const parsed = gymSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return fieldErrors(parsed.error);
   const { name, city, phone, address, graceDays, upiId, gstin } = parsed.data;
-  // The Torq API checks the GSTIN's checksum and that it matches the gym's state.
-  let gst: {
-    gstin: string | null;
-    gstVerified: boolean;
-    pan: string | null;
-  } | null = null;
-  if (gstin !== undefined) {
-    if (!gstin) gst = { gstin: null, gstVerified: false, pan: null };
-    else {
-      const res = await api<{ valid: boolean; gstin: string; error: string }>(
-        "/v1/validate/gstin",
-        { body: { gstin } },
-      );
-      if (!res.ok) return { error: res.error };
-      if (!res.valid) return { fieldErrors: { gstin: [res.error] } };
-      gst = {
-        gstin: res.gstin,
-        gstVerified: true,
-        pan: res.gstin.slice(2, 12),
-      };
-    }
-  }
+  // GSTIN is stored as entered (printed on member invoices).
+  const gst =
+    gstin === undefined
+      ? null
+      : { gstin: gstin || null, gstVerified: false, pan: null };
   await prisma.gym.update({
     where: { id: gymId },
     data: {

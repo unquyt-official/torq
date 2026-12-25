@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/card";
 import { LoginForm } from "./login-form";
 
-export const metadata: Metadata = { title: "Log in · Torq" };
+export const metadata: Metadata = { title: "Log in · UnQuyt" };
 
 export default function LoginPage() {
   return (
@@ -31,7 +31,7 @@ export default function LoginPage() {
           href="/signup"
           className="text-primary font-medium hover:underline"
         >
-          Register it on Torq
+          Register it on UnQuyt
         </Link>
       </CardFooter>
     </Card>

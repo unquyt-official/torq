@@ -14,7 +14,7 @@ import { prisma } from "@/lib/prisma";
 import { waConfigured, waLink } from "@/lib/whatsapp";
 import { ReminderList } from "./reminder-list";
 
-export const metadata: Metadata = { title: "Reminders · Torq" };
+export const metadata: Metadata = { title: "Reminders · UnQuyt" };
 
 const KIND = {
   FEE_DUE: "Fees due",

@@ -141,7 +141,7 @@ const aiMeals = z.object({
   ),
 });
 
-/** Draft a one-day meal plan from Torq's food list. Macros come from the list, never the AI. */
+/** Draft a one-day meal plan from UnQuyt's food list. Macros come from the list, never the AI. */
 export async function aiMealPlan(
   memberId: string,
   brief: string,

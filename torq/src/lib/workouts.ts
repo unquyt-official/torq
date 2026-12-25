@@ -50,7 +50,7 @@ export function toPlanInput(plan: FullPlan): PlanInput {
   };
 }
 
-/** Exercises a gym can use: Torq's library + its own custom ones. */
+/** Exercises a gym can use: UnQuyt's library + its own custom ones. */
 export async function getExerciseOptions(gymId: string) {
   const list = await prisma.exercise.findMany({
     where: { OR: [{ gymId: null }, { gymId }] },

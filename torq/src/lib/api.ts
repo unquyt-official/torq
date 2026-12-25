@@ -5,7 +5,7 @@ import { cookies, headers } from "next/headers";
 import { SESSION_COOKIE, SESSION_MAX_AGE } from "@/lib/session";
 
 /**
- * Calls the Torq API (Django backend in /api). Server-side only.
+ * Calls the UnQuyt API (Django backend in /api). Server-side only.
  *  - as: "user"     → forwards the signed-in person's session (default)
  *  - as: "internal" → the Next.js server itself (X-Internal-Key)
  *  - as: "public"   → no credentials
@@ -39,7 +39,7 @@ export async function api<T = Record<string, unknown>>(
     return {
       ok: false,
       status: 503,
-      error: "Torq's server isn't set up yet: add API_URL to .env.",
+      error: "UnQuyt's server isn't set up yet: add API_URL to .env.",
     };
   const h: Record<string, string> = { "Content-Type": "application/json" };
   const as = opts.as ?? "user";
@@ -87,12 +87,12 @@ export async function api<T = Record<string, unknown>>(
       };
     return { ok: true, status: res.status, ...(data as T) };
   } catch (e) {
-    console.error("Torq API", path, e);
+    console.error("UnQuyt API", path, e);
     return {
       ok: false,
       status: 503,
       error:
-        "Couldn't reach Torq's server. Check your connection and try again.",
+        "Couldn't reach UnQuyt's server. Check your connection and try again.",
       code: "unreachable",
     };
   }

@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/card";
 import { SignupForm } from "./signup-form";
 
-export const metadata: Metadata = { title: "Register your gym · Torq" };
+export const metadata: Metadata = { title: "Register your gym · UnQuyt" };
 
 export default function SignupPage() {
   return (
@@ -27,7 +27,7 @@ export default function SignupPage() {
         <SignupForm />
       </CardContent>
       <CardFooter className="text-muted-foreground justify-center text-sm">
-        Already on Torq?&nbsp;
+        Already on UnQuyt?&nbsp;
         <Link
           href="/login"
           className="text-primary font-medium hover:underline"

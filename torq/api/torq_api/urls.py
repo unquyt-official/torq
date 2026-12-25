@@ -21,7 +21,7 @@ def health(_request):
         "razorpay": bool(os.environ.get("RAZORPAY_KEY_ID") and os.environ.get("RAZORPAY_KEY_SECRET")),
         "email": bool(s.EMAIL_HOST or os.environ.get("RESEND_API_KEY")),
     }
-    return JsonResponse({"ok": True, "service": "torq-api", "config": config})
+    return JsonResponse({"ok": True, "service": "unquyt-api", "config": config})
 
 
 urlpatterns = [

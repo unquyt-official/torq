@@ -160,13 +160,13 @@ export async function runDailyChecks(person: Person) {
       gymId,
       kind: "welcome",
       key: "welcome",
-      title: "Welcome to Torq! 👋",
+      title: "Welcome to UnQuyt! 👋",
       body:
         person.role === "MEMBER"
           ? "Log a glass of water or today's workout to start your streak."
           : person.role === "TRAINER"
             ? "Your clients' daily progress shows up here. Tap a client to coach them."
-            : "Add plans, trainers and members to get your gym running on Torq.",
+            : "Add plans, trainers and members to get your gym running on UnQuyt.",
       href:
         person.role === "MEMBER"
           ? "/member"

@@ -16,11 +16,11 @@ export type AccessState = FormState & {
 const NOT_CONFIGURED =
   "Portal logins aren't set up yet: add API_URL and INTERNAL_API_KEY to the server's .env.";
 
-/** Easy to read aloud or type on a phone, e.g. "torq-4821-km". */
+/** Easy to read aloud or type on a phone, e.g. "unquyt-4821-km". */
 function temporaryPassword(): string {
   const letters = "abcdefghjkmnpqrstuvwxyz"; // no i, l, o (look like 1/0)
   const pick = () => letters[randomInt(letters.length)];
-  return `torq-${randomInt(1000, 10000)}-${pick()}${pick()}`;
+  return `unquyt-${randomInt(1000, 10000)}-${pick()}${pick()}`;
 }
 
 /** Load a member/trainer of the owner's gym from the submitted form. */

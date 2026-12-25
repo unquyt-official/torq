@@ -18,7 +18,7 @@ import { GymForm, OwnerProfileForm } from "./forms";
 import { ReferralSettingsForm } from "./referral-form";
 import { tiersOf } from "@/lib/referrals";
 
-export const metadata: Metadata = { title: "Settings · Torq" };
+export const metadata: Metadata = { title: "Settings · UnQuyt" };
 
 export default async function SettingsPage() {
   const { owner } = await requireOwner();

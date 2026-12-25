@@ -5,10 +5,10 @@ import { Check, Copy, MessageCircle } from "lucide-react";
 
 import { buttonVariants } from "@/components/ui/button-variants";
 
-/** The gym's Torq invite link, with copy and WhatsApp share. */
+/** The gym's UnQuyt invite link, with copy and WhatsApp share. */
 export function InviteBox({ url }: { url: string }) {
   const [copied, setCopied] = useState(false);
-  const text = `I run my gym on Torq: members, workout and meal plans, check-in and fees in one app. Sign up with my link for a 30-day free trial: ${url}`;
+  const text = `I run my gym on UnQuyt: members, workout and meal plans, check-in and fees in one app. Sign up with my link for a 30-day free trial: ${url}`;
   return (
     <div className="grid gap-3">
       <code className="bg-muted rounded-lg p-3 text-sm break-all">{url}</code>

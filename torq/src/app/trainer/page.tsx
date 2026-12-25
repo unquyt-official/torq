@@ -23,7 +23,7 @@ import { daysLeft, todayIST } from "@/lib/membership";
 import { prisma } from "@/lib/prisma";
 import { getHistoryMany, lastActive, streak } from "@/lib/tracking";
 
-export const metadata: Metadata = { title: "My clients · Torq" };
+export const metadata: Metadata = { title: "My clients · UnQuyt" };
 
 /** A client "needs attention" if nothing was logged for 2+ days. */
 const QUIET_DAYS = 2;

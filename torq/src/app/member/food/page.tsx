@@ -14,7 +14,7 @@ import { FoodLogger } from "./food-logger";
 import { MealPlanToday } from "./meal-plan-today";
 import { RateTrainer } from "@/components/star-rating";
 
-export const metadata: Metadata = { title: "Food · Torq" };
+export const metadata: Metadata = { title: "Food · UnQuyt" };
 
 export default async function FoodPage() {
   const member = await requireProfile(["MEMBER"]);

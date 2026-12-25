@@ -22,7 +22,7 @@ export async function generateMetadata({
     select: { name: true, city: true },
   });
   return {
-    title: gym ? `Join ${gym.name} · Torq` : "Join · Torq",
+    title: gym ? `Join ${gym.name} · UnQuyt` : "Join · UnQuyt",
     description: gym
       ? `Plans and offers at ${gym.name}${gym.city ? `, ${gym.city}` : ""}.`
       : undefined,
@@ -187,7 +187,7 @@ export default async function JoinPage({ params }: PageProps<"/join/[slug]">) {
           </div>
         )}
         <p className="text-muted-foreground text-center text-xs">
-          Powered by Torq
+          Powered by UnQuyt
         </p>
       </section>
     </main>

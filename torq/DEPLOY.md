@@ -1,13 +1,13 @@
-# Putting Torq online
+# Putting UnQuyt online
 
-Torq is two apps in one repository, both hosted on **Vercel**, sharing one **Postgres** database:
+UnQuyt is two apps in one repository, both hosted on **Vercel**, sharing one **Postgres** database:
 
 | App | Folder | What it does |
 | --- | --- | --- |
 | **Web** (Next.js) | `torq/` | Every screen gyms, trainers and members use. Reads gym data directly. |
 | **API** (Django) | `torq/api/` | Logins and sessions, gym signup checks, plan limits, AI gateway, Razorpay billing, Superadmin, alerts. |
 
-The database can be **any Postgres** (Supabase, Neon, AWS RDS…). Supabase is now only a database host; Torq no longer uses Supabase logins, so moving to another Postgres means changing `DATABASE_URL` and `DIRECT_URL`.
+The database can be **any Postgres** (Supabase, Neon, AWS RDS…). Supabase is now only a database host; UnQuyt no longer uses Supabase logins, so moving to another Postgres means changing `DATABASE_URL` and `DIRECT_URL`.
 
 ## 1. Before you start
 
@@ -83,7 +83,7 @@ On your computer, in `torq/api` (with the production `DATABASE_URL` in `torq/.en
 
 It asks for the password twice (it's never shown or saved in history). Sign in at `/login`; you land on `/superadmin`.
 
-## 6. Razorpay (gyms paying Torq)
+## 6. Razorpay (gyms paying UnQuyt)
 
 1. Razorpay → finish business verification, and check **Subscriptions** and **Payment Links** are enabled.
 2. **Account & Settings → API Keys**: start with **test mode** keys (`rzp_test_…`).
@@ -111,7 +111,7 @@ Each gym's sign-up page is already at `/join/<gym-slug>`. Separate addresses per
 
 ## 9. Backups
 
-- **Supabase Pro** (about $25/month) keeps **daily backups for 7 days** that you can restore from the dashboard. Switch to Pro before a real gym relies on Torq.
+- **Supabase Pro** (about $25/month) keeps **daily backups for 7 days** that you can restore from the dashboard. Switch to Pro before a real gym relies on UnQuyt.
 - On the **Free** plan, take your own copy at least weekly from a computer with PostgreSQL tools installed:
 
   ```sh
@@ -125,7 +125,7 @@ Each gym's sign-up page is already at `/join/<gym-slug>`. Separate addresses per
 After the first deploy, on your phone:
 
 - [ ] Open the address, log in as an owner, and see the Overview.
-- [ ] **Add to Home screen** (Chrome menu on Android, Share button on iPhone Safari). Torq opens full-screen with its own icon.
+- [ ] **Add to Home screen** (Chrome menu on Android, Share button on iPhone Safari). UnQuyt opens full-screen with its own icon.
 - [ ] Settings → Branding: upload the gym logo and pick a colour; it shows in the header and on `/join/<slug>`.
 - [ ] Print the check-in poster (Check-in page) and scan it with a member's phone.
 - [ ] Add a membership as "Not paid yet", pay by UPI as the member, then **Mark paid** as the owner and open the invoice.

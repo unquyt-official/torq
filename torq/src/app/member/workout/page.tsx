@@ -27,7 +27,7 @@ import {
 import { WorkoutSession } from "./workout-session";
 import { RateTrainer } from "@/components/star-rating";
 
-export const metadata: Metadata = { title: "Workout · Torq" };
+export const metadata: Metadata = { title: "Workout · UnQuyt" };
 
 export default async function WorkoutPage({
   searchParams,
@@ -69,7 +69,7 @@ export default async function WorkoutPage({
             {trainer && (
               <ContactButtons
                 phone={trainer.phone}
-                message={`Hi ${trainer.fullName.split(" ")[0]}, could you set up my workout plan on Torq? 🏋️`}
+                message={`Hi ${trainer.fullName.split(" ")[0]}, could you set up my workout plan on UnQuyt? 🏋️`}
               />
             )}
           </CardContent>

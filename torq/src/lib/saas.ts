@@ -1,5 +1,5 @@
 /**
- * Torq's own subscription plans (what gyms pay Torq). Edit prices and limits here.
+ * UnQuyt's own subscription plans (what gyms pay UnQuyt). Edit prices and limits here.
  * Yearly = 10 months' price for 12 months.
  */
 export const SAAS_PLANS = [

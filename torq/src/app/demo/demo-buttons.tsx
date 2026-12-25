@@ -25,7 +25,7 @@ const ROLES: {
   {
     role: "OWNER",
     title: "Gym owner",
-    who: "Rohan runs Torq Demo Gym",
+    who: "Rohan runs UnQuyt Demo Gym",
     icon: Store,
     points: [
       "Revenue and attendance dashboard",

@@ -65,7 +65,7 @@ export function AccessPanel(props: Props) {
         </CardTitle>
         <CardDescription>
           {hasLogin
-            ? `Logs in at Torq with ${email}.`
+            ? `Logs in at UnQuyt with ${email}.`
             : "Give them a login to see their plans and log workouts."}
         </CardDescription>
       </CardHeader>
@@ -136,7 +136,7 @@ function CredentialsBox({
   const [copied, setCopied] = useState(false);
   const loginUrl = `${window.location.origin}/login`;
   const message =
-    `Hi ${name.split(" ")[0]}! Your ${gymName} login on Torq:\n` +
+    `Hi ${name.split(" ")[0]}! Your ${gymName} login on UnQuyt:\n` +
     `${loginUrl}\nEmail: ${email}\nPassword: ${password}\n` +
     `Please change your password after logging in.`;
 

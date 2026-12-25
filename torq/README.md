@@ -1,4 +1,4 @@
-# Torq
+# UnQuyt
 
 Gym management and AI coaching for independent gyms. See [../PLAN.md](../PLAN.md) for the roadmap.
 

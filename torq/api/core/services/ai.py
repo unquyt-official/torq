@@ -1,5 +1,5 @@
 """
-AI gateway. Every AI request in Torq goes through here:
+AI gateway. Every AI request in UnQuyt goes through here:
   1. checks the person's daily token limit and the gym's monthly budget,
   2. calls the provider the Superadmin picked (Gemini by default), falling back
      to a second provider if set,
@@ -51,7 +51,22 @@ def _estimate_tokens(text: str) -> int:
 
 # ---------- providers ----------
 
+GEMINI_BACKUP_MODEL = "gemini-flash-lite-latest"
+
+
 def _gemini(model, system, messages, max_tokens, json_schema, cfg) -> AiReply:
+    """Gemini, switching once to a lighter model when Google says the chosen one is busy."""
+    backup = cfg.get("geminiBackupModel", GEMINI_BACKUP_MODEL)
+    try:
+        return _gemini_call(model, system, messages, max_tokens, json_schema, timeout=30)
+    except AiError as e:
+        if not backup or backup == model or e.code not in ("ai_busy",):
+            raise
+        log.warning("gemini %s busy, trying %s", model, backup)
+        return _gemini_call(backup, system, messages, max_tokens, json_schema, timeout=40)
+
+
+def _gemini_call(model, system, messages, max_tokens, json_schema, timeout) -> AiReply:
     key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
     gen = {"maxOutputTokens": max_tokens}
     if json_schema:
@@ -63,10 +78,14 @@ def _gemini(model, system, messages, max_tokens, json_schema, cfg) -> AiReply:
         "generationConfig": gen,
     }
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-    r = requests.post(url, headers={"x-goog-api-key": key}, json=body, timeout=55)
-    if r.status_code == 400 and json_schema and "responseJsonSchema" in r.text:
-        gen.pop("responseJsonSchema")  # older models: JSON mode only, schema stays in the prompt
-        r = requests.post(url, headers={"x-goog-api-key": key}, json=body, timeout=55)
+    try:
+        r = requests.post(url, headers={"x-goog-api-key": key}, json=body, timeout=timeout)
+        if r.status_code == 400 and json_schema and "responseJsonSchema" in r.text:
+            gen.pop("responseJsonSchema")  # older models: JSON mode only, schema stays in the prompt
+            r = requests.post(url, headers={"x-goog-api-key": key}, json=body, timeout=timeout)
+    except requests.RequestException as e:
+        log.warning("gemini network error: %s", e)
+        raise AiError("Google Gemini is slow right now. Try again in a minute.", 503, "ai_busy") from e
     if r.status_code >= 300:
         raise _http_error("gemini", r)
     data = r.json()
@@ -137,6 +156,8 @@ def _http_error(provider: str, r: requests.Response) -> AiError:
         return AiError(f"The {name} model name isn't available. Pick another model in Superadmin → Settings.", 503, "ai_model")
     if r.status_code == 429:
         return AiError("The AI is busy (rate limit). Try again in a minute.", 429, "ai_busy")
+    if r.status_code in (500, 502, 503, 504):
+        return AiError(f"{name} is busy right now. Try again in a minute.", 503, "ai_busy")
     return AiError(f"{name} couldn't answer right now. Try again.", 502)
 
 
@@ -169,7 +190,7 @@ def complete(*, profile: Profile, gym: Gym | None, feature: str, system: str, me
     cfg = platform.get_all()
     ai_cfg = cfg["ai"]
     if not ai_cfg.get("enabled", True):
-        raise AiError("AI features are switched off by Torq right now.", 503, "ai_off")
+        raise AiError("AI features are switched off by UnQuyt right now.", 503, "ai_off")
 
     # 1. limits
     if gym and not gym.is_demo:

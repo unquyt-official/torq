@@ -24,7 +24,7 @@ import { todayIST } from "@/lib/membership";
 import { prisma } from "@/lib/prisma";
 import { getHistory } from "@/lib/tracking";
 
-export const metadata: Metadata = { title: "Client · Torq" };
+export const metadata: Metadata = { title: "Client · UnQuyt" };
 
 export default async function ClientPage({
   params,

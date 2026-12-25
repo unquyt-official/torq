@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/page-header";
 import { requireProfile } from "@/lib/auth";
 import { CoachChat } from "./coach-chat";
 
-export const metadata: Metadata = { title: "Ask the coach · Torq" };
+export const metadata: Metadata = { title: "Ask the coach · UnQuyt" };
 
 export default async function CoachPage() {
   const member = await requireProfile(["MEMBER"]);

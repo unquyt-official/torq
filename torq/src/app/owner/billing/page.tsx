@@ -21,7 +21,7 @@ import { planInfo, REFERRED_TRIAL_DAYS } from "@/lib/saas";
 import { InviteBox } from "./invite-box";
 import { CancelSubscription, PlanPicker } from "./plan-picker";
 
-export const metadata: Metadata = { title: "Billing · Torq" };
+export const metadata: Metadata = { title: "Billing · UnQuyt" };
 
 type Charge = {
   id: string;
@@ -33,11 +33,8 @@ type Charge = {
   lines: { label: string; amountPaise: number }[] | null;
 };
 
-export default async function BillingPage({
-  searchParams,
-}: PageProps<"/owner/billing">) {
+export default async function BillingPage() {
   const { gymId } = await requireOwner();
-  const notice = (await searchParams).notice;
   const [gym, payments, referred, access, h, chargesRes] = await Promise.all([
     prisma.gym.findUniqueOrThrow({ where: { id: gymId } }),
     prisma.saasPayment.findMany({
@@ -73,7 +70,7 @@ export default async function BillingPage({
     };
   else if (access.locked)
     status = {
-      title: "Your Torq access has ended",
+      title: "Your UnQuyt access has ended",
       detail:
         gym.subStatus === "PAST_DUE"
           ? "We couldn't collect your last payment. Choose a plan below to set up payment again."
@@ -104,7 +101,7 @@ export default async function BillingPage({
   else if (gym.subStatus === "CANCELLED" && access.paidNow)
     status = {
       title: `${chosen.name} plan, cancelled`,
-      detail: `Torq keeps working until ${formatDateIST(gym.currentPeriodEnd!)}. Choose a plan to continue after that.`,
+      detail: `UnQuyt keeps working until ${formatDateIST(gym.currentPeriodEnd!)}. Choose a plan to continue after that.`,
       tone: "warn",
     };
   else
@@ -116,18 +113,7 @@ export default async function BillingPage({
 
   return (
     <div className="grid gap-6">
-      <PageHeader title="Billing" description="Your Torq plan and payments." />
-      {notice === "trial-used" && (
-        <p
-          role="status"
-          className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm"
-        >
-          <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600" />
-          We found an earlier Torq account with the same details whose free
-          trial has ended, so this account starts without a trial. Choose a plan
-          below to continue. If this is a mistake, contact Torq support.
-        </p>
-      )}
+      <PageHeader title="Billing" description="Your UnQuyt plan and payments." />
 
       <Card
         className={
@@ -222,7 +208,7 @@ export default async function BillingPage({
             <CardTitle className="font-heading text-xl">Usage bills</CardTitle>
             <CardDescription>
               Charges for usage beyond your plan (extra members or AI), or
-              agreed with Torq.
+              agreed with UnQuyt.
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-3">
@@ -274,7 +260,7 @@ export default async function BillingPage({
               {payments.map((p) => (
                 <li key={p.id} className="flex justify-between gap-2 py-2">
                   <span>
-                    {formatDateIST(p.paidAt)} · Torq {planInfo(p.plan).name}
+                    {formatDateIST(p.paidAt)} · UnQuyt {planInfo(p.plan).name}
                   </span>
                   <span className="font-medium">
                     ₹{(p.amountPaise / 100).toLocaleString("en-IN")}

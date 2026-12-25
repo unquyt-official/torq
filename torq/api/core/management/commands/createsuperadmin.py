@@ -1,4 +1,4 @@
-"""Create (or reset) the Torq Superadmin login:  python manage.py createsuperadmin you@example.com"""
+"""Create (or reset) the UnQuyt Superadmin login:  python manage.py createsuperadmin you@example.com"""
 import getpass
 
 from django.core.management.base import BaseCommand, CommandError
@@ -12,7 +12,7 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("email")
-        parser.add_argument("--name", default="Torq Superadmin")
+        parser.add_argument("--name", default="UnQuyt Superadmin")
 
     def handle(self, email, name, **_):
         email = email.strip().lower()

@@ -10,7 +10,7 @@ import { formatDate } from "@/lib/labels";
 import { todayIST } from "@/lib/membership";
 import { prisma } from "@/lib/prisma";
 
-export const metadata: Metadata = { title: "Check in · Torq" };
+export const metadata: Metadata = { title: "Check in · UnQuyt" };
 
 /** Opened by scanning the QR code at the gym desk. Records today's visit. */
 export default async function CheckInPage({

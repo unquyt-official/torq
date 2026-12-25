@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
 
-/** Lets members, trainers and owners "Add to Home screen" and open Torq like an app. */
+/** Lets members, trainers and owners "Add to Home screen" and open UnQuyt like an app. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Torq — Gym Management & AI Coaching",
-    short_name: "Torq",
+    name: "UnQuyt — Gym Management & AI Coaching",
+    short_name: "UnQuyt",
     description:
       "Workouts, meal plans, check-in and fees for your gym, in one app.",
     start_url: "/dashboard",

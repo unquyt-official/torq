@@ -41,7 +41,7 @@ export type PlatformSettings = {
     enabled: boolean;
   };
   signup: {
-    blockDuplicateTrials: boolean;
+    blockDuplicateTrials?: boolean;
     trialDays: number;
     referredTrialDays: number;
   };
@@ -403,21 +403,6 @@ export function SettingsForm({
             </CardTitle>
           </CardHeader>
           <CardContent className="grid gap-3">
-            <label className="flex items-start gap-2 text-sm">
-              <input
-                type="checkbox"
-                className="mt-1"
-                checked={s.signup.blockDuplicateTrials}
-                onChange={(e) =>
-                  set("signup", {
-                    ...s.signup,
-                    blockDuplicateTrials: e.target.checked,
-                  })
-                }
-              />
-              No second free trial when a new signup matches a gym whose trial
-              ended unpaid (same owner email, phone or PAN)
-            </label>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="grid gap-1.5">
                 <Label>Trial days</Label>

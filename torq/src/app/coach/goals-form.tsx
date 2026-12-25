@@ -15,7 +15,7 @@ type Custom = {
   stepGoal: number | null;
 };
 
-/** Leave a field empty to use Torq's suggestion (shown as the placeholder). */
+/** Leave a field empty to use UnQuyt's suggestion (shown as the placeholder). */
 export function GoalsForm({
   memberId,
   custom,
@@ -71,7 +71,7 @@ export function GoalsForm({
         />
       </div>
       <p className="text-muted-foreground text-xs">
-        Empty fields use Torq&apos;s suggestion, based on their weight, height,
+        Empty fields use UnQuyt&apos;s suggestion, based on their weight, height,
         age and goal.
       </p>
       <FormStatus state={state} />

@@ -5,7 +5,7 @@ import { MealEditorPage } from "@/app/coach/meal-editor-page";
 import { requireOwner } from "@/lib/owner";
 import { prisma } from "@/lib/prisma";
 
-export const metadata: Metadata = { title: "Meal plan · Torq" };
+export const metadata: Metadata = { title: "Meal plan · UnQuyt" };
 
 export default async function OwnerMealsPage({
   params,

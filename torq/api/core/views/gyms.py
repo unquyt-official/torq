@@ -77,7 +77,7 @@ def cancel(request):
         billing.cancel_subscription(request.caller.gym.id)
     except billing.BillingError as e:
         raise ApiError(e.status, e.message)
-    return {"message": "Subscription cancelled. Torq keeps working until your paid period ends."}
+    return {"message": "Subscription cancelled. UnQuyt keeps working until your paid period ends."}
 
 
 def charge_json(ch: OverageCharge) -> dict:

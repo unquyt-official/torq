@@ -9,7 +9,7 @@ import { prisma } from "@/lib/prisma";
 import { deletePlan } from "../actions";
 import { PlanForm } from "../plan-form";
 
-export const metadata: Metadata = { title: "Edit plan · Torq" };
+export const metadata: Metadata = { title: "Edit plan · UnQuyt" };
 
 export default async function EditPlanPage({
   params,

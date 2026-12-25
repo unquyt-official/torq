@@ -39,7 +39,7 @@ import { deleteMember } from "../actions";
 import { MemberForm } from "../member-form";
 import { MembershipPanel } from "../membership-panel";
 
-export const metadata: Metadata = { title: "Member · Torq" };
+export const metadata: Metadata = { title: "Member · UnQuyt" };
 
 export default async function MemberPage({
   params,

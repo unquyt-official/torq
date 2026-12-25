@@ -1,4 +1,4 @@
-# Torq API (Django)
+# UnQuyt API (Django)
 
 The backend for logins, gym signup checks, plan limits, the AI gateway, Razorpay billing,
 the Superadmin portal and alerts. The Next.js app in `../` calls it server-side.

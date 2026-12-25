@@ -16,7 +16,7 @@ import { ActiveToggle } from "../../active-toggle";
 import { deleteTrainer } from "../actions";
 import { TrainerForm } from "../trainer-form";
 
-export const metadata: Metadata = { title: "Trainer · Torq" };
+export const metadata: Metadata = { title: "Trainer · UnQuyt" };
 
 export default async function TrainerPage({
   params,

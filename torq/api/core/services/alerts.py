@@ -28,7 +28,7 @@ def send_email(to: list[str], subject: str, text: str) -> bool:
     """SMTP if configured, else Resend if RESEND_API_KEY is set. Returns False when not sent."""
     if not to:
         return False
-    sender = os.environ.get("EMAIL_FROM", "Torq <alerts@torq.app>")
+    sender = os.environ.get("EMAIL_FROM", "UnQuyt <alerts@torq.app>")
     try:
         if settings.EMAIL_HOST:
             send_mail(subject, text, sender, to, fail_silently=False)
@@ -59,7 +59,7 @@ def raise_alert(key: str, kind: str, title: str, body: str = "", severity: str =
         return False
     app = os.environ.get("APP_URL", "").rstrip("/")
     link = f"\n\nOpen: {app}/superadmin/alerts" if app else ""
-    if send_email(superadmin_emails(), f"[Torq] {title}", f"{body}{link}"):
+    if send_email(superadmin_emails(), f"[UnQuyt] {title}", f"{body}{link}"):
         AdminAlert.objects.filter(id=alert.id).update(emailed_at=utcnow())
     return True
 
