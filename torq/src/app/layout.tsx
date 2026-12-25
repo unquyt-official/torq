@@ -60,7 +60,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* Apply the saved theme before first paint (no flash of the wrong theme). */}
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
-      <body className="flex min-h-full flex-col">
+      {/* Browser extensions (e.g. Grammarly) add attributes to <body> before React loads. */}
+      <body className="flex min-h-full flex-col" suppressHydrationWarning>
         <Suspense fallback={null}>
           <TorqProgressBar />
         </Suspense>
