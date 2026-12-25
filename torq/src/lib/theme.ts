@@ -3,6 +3,8 @@ export type ThemeAccent =
   "ember" | "ocean" | "forest" | "violet" | "rose" | "mono";
 
 export const THEME_STORAGE_KEY = "torq-theme";
+/** The gym's brand colour, saved by the portal; used when the person hasn't picked their own. */
+export const GYM_ACCENT_KEY = "torq-gym-accent";
 
 export const ACCENTS: {
   value: ThemeAccent;
@@ -56,7 +58,7 @@ export const THEME_SCRIPT = `(function(){try{
 var d=document.documentElement,K=${JSON.stringify(THEME_STORAGE_KEY)};
 function read(){try{return JSON.parse(localStorage.getItem(K)||"{}")}catch(e){return {}}}
 var q=window.matchMedia("(prefers-color-scheme: dark)");
-function apply(){var t=read(),m=t.mode||"system";d.dataset.accent=t.accent||"ember";
+function apply(){var t=read(),m=t.mode||"system";var g;try{g=localStorage.getItem(${JSON.stringify(GYM_ACCENT_KEY)})}catch(e){}d.dataset.accent=t.accent||g||"ember";
 var dark=m==="dark"||(m==="system"&&q.matches);d.classList.toggle("dark",dark);d.style.colorScheme=dark?"dark":"light";}
 apply();q.addEventListener("change",apply);window.__torqApplyTheme=apply;
 }catch(e){}})();`;

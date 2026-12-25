@@ -1,3 +1,5 @@
+import { gymLogoUrl } from "@/components/gym-logo";
+import { BrandingForm } from "./branding-form";
 import type { Metadata } from "next";
 import { Avatar } from "@/components/avatar";
 import { PhotoUpload } from "@/app/account/photo-upload";
@@ -36,6 +38,21 @@ export default async function SettingsPage() {
           </CardHeader>
           <CardContent>
             <GymForm gym={owner.gym!} />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Branding</CardTitle>
+            <CardDescription>
+              Your logo shows in the app header, on invoices, your join page and
+              the check-in poster.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <BrandingForm
+              logoUrl={gymLogoUrl(owner.gym!)}
+              accent={owner.gym!.brandAccent}
+            />
           </CardContent>
         </Card>
         <Card>

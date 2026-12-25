@@ -1,3 +1,4 @@
+import { GymLogo } from "@/components/gym-logo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import QRCode from "qrcode";
@@ -52,6 +53,7 @@ export default async function CheckinDeskPage() {
         {/* The poster: the only thing that prints. */}
         <Card className="print-area print:border-0 print:shadow-none">
           <CardContent className="grid justify-items-center gap-3 py-6 text-center print:py-24">
+            <GymLogo gym={gym} className="size-16 print:size-28" />
             <p className="text-2xl font-semibold print:text-5xl">{gym.name}</p>
             <p className="text-muted-foreground print:text-2xl">
               Scan to check in 📲

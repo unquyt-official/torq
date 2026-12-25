@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Barlow, Barlow_Condensed, Geist_Mono } from "next/font/google";
 import { Toaster } from "sonner";
 
@@ -29,6 +29,19 @@ export const metadata: Metadata = {
   title: "Torq — Gym Management & AI Coaching",
   description:
     "Members, workouts, meal plans, attendance and fees for independent gyms — in one place.",
+  applicationName: "Torq",
+  appleWebApp: {
+    capable: true,
+    title: "Torq",
+    statusBarStyle: "black-translucent",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#f2672a",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

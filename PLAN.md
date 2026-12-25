@@ -47,7 +47,7 @@ flowchart TD
 | **5** ✅ | **AI Coach** ⭐ | One click generates a workout and meal plan from the member's goal, level, diet, budget and injuries; trainer reviews and edits before assigning; "Ask the coach" chat for members | Trainer creates a personalized plan in under 1 minute |
 | **6** ✅ | **Attendance, fees & payments** | QR check-in at the gym desk; fee due dates; automatic reminders (WhatsApp/SMS/email); online payment (Razorpay/UPI); invoices | Owner sees who's due and who paid this month |
 | **7** ✅ | **Dashboards & progress** | Owner: active members, revenue, renewals due, churn risk. Member: weight chart, body measurements, progress photos, streaks | Each role has a useful home screen |
-| **8** | **Polish & launch** | Mobile-first UI, installable PWA, gym branding (logo/colours/subdomain), deploy (Vercel + managed Postgres), backups, pilot with 1–2 local gyms | A real gym uses it daily for 2 weeks |
+| **8** 🟡 | **Polish & launch** | Mobile-first UI, installable PWA, gym branding (logo/colours/subdomain), deploy (Vercel + managed Postgres), backups, pilot with 1–2 local gyms | A real gym uses it daily for 2 weeks |
 | **9** | **Go-to-market** | Pricing tiers, SaaS subscription billing for gyms, landing page, demo gym, referral offer | First paying gyms |
 
 ## 5. Suggested tech stack
@@ -111,4 +111,4 @@ Entrepreneur/
 
 ---
 
-*Status: Phases 0–7 complete, plus daily tracking, themes, notifications, gamification, owner settings, self-service profiles and growth features (photos, offers, referrals, ratings, fee reminders). AI Coach needs ANTHROPIC_API_KEY in .env. Payments are direct UPI (owner confirms); Razorpay can be added at deploy. Next: Phase 8 (polish, PWA, deploy and pilot gym).*
+*Status: Phases 0–7 complete. Phase 8 is built (installable app, offline banner, gym logo and colour, security headers, Vercel config, daily scheduler, DEPLOY.md runbook); going online and the pilot gym wait on your Vercel account. Payments are direct UPI with owner confirmation (Razorpay later). AI Coach needs ANTHROPIC_API_KEY. Next: deploy using torq/DEPLOY.md, then pilot, then Phase 9 (go-to-market).*

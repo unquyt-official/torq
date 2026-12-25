@@ -1,3 +1,4 @@
+import { GymLogo } from "@/components/gym-logo";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -55,6 +56,7 @@ export default async function InvoicePage({
       <article className="bg-card grid gap-8 rounded-xl border p-8 print:border-0 print:p-0">
         <header className="flex flex-wrap items-start justify-between gap-4">
           <div>
+            <GymLogo gym={m.gym} className="mb-2 size-14" />
             <h1 className="text-2xl">{m.gym.name}</h1>
             <p className="text-muted-foreground text-sm">
               {[m.gym.address, m.gym.city].filter(Boolean).join(", ")}

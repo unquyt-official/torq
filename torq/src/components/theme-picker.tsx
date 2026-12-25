@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/popover";
 import {
   ACCENTS,
+  GYM_ACCENT_KEY,
   THEME_STORAGE_KEY,
   type ThemeAccent,
   type ThemeMode,
@@ -36,6 +37,14 @@ function readRaw(): string | null {
   }
 }
 
+function gymAccent(): ThemeAccent {
+  try {
+    return (localStorage.getItem(GYM_ACCENT_KEY) as ThemeAccent) || "ember";
+  } catch {
+    return "ember";
+  }
+}
+
 function getSnapshot(): Theme {
   const raw = readRaw();
   if (cached?.raw === raw) return cached.theme;
@@ -45,7 +54,7 @@ function getSnapshot(): Theme {
   } catch {}
   cached = {
     raw,
-    theme: { mode: t.mode ?? "system", accent: t.accent ?? "ember" },
+    theme: { mode: t.mode ?? "system", accent: t.accent ?? gymAccent() },
   };
   return cached.theme;
 }
@@ -60,7 +69,7 @@ function subscribe(cb: () => void) {
 }
 
 /** Save the theme and re-apply it to <html> with a short colour cross-fade. */
-function saveTheme(next: Theme) {
+function saveTheme(next: Partial<Theme>) {
   try {
     localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify(next));
   } catch {
@@ -71,7 +80,7 @@ function saveTheme(next: Theme) {
   const apply = (window as unknown as { __torqApplyTheme?: () => void })
     .__torqApplyTheme;
   if (apply) apply();
-  else root.setAttribute("data-accent", next.accent);
+  else root.setAttribute("data-accent", next.accent ?? gymAccent());
   window.setTimeout(() => root.classList.remove("theme-transition"), 300);
   listeners.forEach((l) => l());
 }
@@ -80,8 +89,14 @@ function saveTheme(next: Theme) {
 export function ThemePicker({ className }: { className?: string }) {
   // null on the server (no localStorage): nothing shows as selected until hydrated.
   const theme = useSyncExternalStore(subscribe, getSnapshot, () => null);
-  const update = (patch: Partial<Theme>) =>
-    saveTheme({ ...getSnapshot(), ...patch });
+  // Merge into what was explicitly saved, so changing only the mode keeps following the gym's colour.
+  const update = (patch: Partial<Theme>) => {
+    let saved: Partial<Theme> = {};
+    try {
+      saved = JSON.parse(readRaw() || "{}");
+    } catch {}
+    saveTheme({ ...saved, ...patch });
+  };
 
   return (
     <Popover>

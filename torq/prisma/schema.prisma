@@ -100,6 +100,11 @@ model Gym {
   invoiceSeq   Int     @default(0) // last invoice number issued
   checkinToken String  @default(dbgenerated("gen_random_uuid()")) @db.Uuid // in the desk QR; owner can rotate it
 
+  // Branding
+  brandAccent   String? // one of the theme accents (lib/theme.ts); members' default colour
+  logoUpdatedAt DateTime? // cache-busts /api/gym-logo/<id>?v=...
+  logo          GymLogo?
+
   profiles        Profile[]
   membershipPlans MembershipPlan[]
   memberships     Membership[]
@@ -591,4 +596,14 @@ model ProgressPhoto {
   member Profile @relation(fields: [memberId], references: [id], onDelete: Cascade)
 
   @@index([memberId, date])
+}
+
+// Kept out of Gym so the bytes never load with every profile query.
+model GymLogo {
+  gymId     String   @id @db.Uuid
+  data      Bytes
+  mime      String
+  updatedAt DateTime @updatedAt
+
+  gym Gym @relation(fields: [gymId], references: [id], onDelete: Cascade)
 }

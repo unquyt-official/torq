@@ -1,3 +1,4 @@
+import { GymLogo } from "@/components/gym-logo";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -68,6 +69,7 @@ export default async function JoinPage({ params }: PageProps<"/join/[slug]">) {
       </header>
       <section className="relative mx-auto grid w-full max-w-5xl gap-8 px-4 pb-16">
         <div className="text-center">
+          <GymLogo gym={gym} className="mx-auto mb-3 size-20" />
           <h1 className="text-4xl font-extrabold uppercase sm:text-6xl">
             {gym.name}
           </h1>

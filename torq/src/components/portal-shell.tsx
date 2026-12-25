@@ -4,7 +4,10 @@ import { LogOut } from "lucide-react";
 
 import { logout } from "@/app/(auth)/actions";
 import { Avatar } from "@/components/avatar";
+import { GymAccent } from "@/components/gym-accent";
+import { GymLogo } from "@/components/gym-logo";
 import { Logo } from "@/components/logo";
+import { OfflineBanner } from "@/components/offline-banner";
 import { NotificationBell } from "@/components/notifications/bell";
 import { ThemePicker } from "@/components/theme-picker";
 import {
@@ -36,15 +39,16 @@ export function PortalShell({
 }) {
   return (
     <div className="bg-muted/40 flex flex-1 flex-col">
+      <OfflineBanner />
       <header className="bg-header text-header-foreground sticky top-0 z-30 shadow-md">
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3">
           <div className="flex items-center gap-3">
             <Link href="/dashboard" aria-label="Torq home">
               <Logo className="text-header-foreground" />
             </Link>
-            <span className="bg-header-foreground/10 text-header-foreground/80 rounded-full px-2.5 py-0.5 text-xs font-medium">
-              {portalName}
-            </span>
+            <Suspense fallback={<PortalPill name={portalName} />}>
+              <GymBadge portalName={portalName} />
+            </Suspense>
           </div>
           {/* Top right: theme · notifications · you */}
           <div className="flex items-center gap-1 sm:gap-2">
@@ -91,6 +95,28 @@ export function PortalShell({
         </Suspense>
       )}
     </div>
+  );
+}
+
+function PortalPill({ name }: { name: string }) {
+  return (
+    <span className="bg-header-foreground/10 text-header-foreground/80 rounded-full px-2.5 py-0.5 text-xs font-medium">
+      {name}
+    </span>
+  );
+}
+
+/** The gym's logo (if any) next to the portal name, and its brand colour as the default theme. */
+async function GymBadge({ portalName }: { portalName: string }) {
+  const gym = (await getCurrentProfile())?.gym;
+  return (
+    <>
+      {gym && <GymAccent accent={gym.brandAccent} />}
+      {gym?.logoUpdatedAt && (
+        <GymLogo gym={gym} className="size-8 rounded-md bg-white/90 p-0.5" />
+      )}
+      <PortalPill name={portalName} />
+    </>
   );
 }
 
