@@ -2,7 +2,6 @@ import "server-only";
 
 import { headers } from "next/headers";
 
-import { isUniqueViolation } from "@/lib/forms";
 import { todayIST } from "@/lib/membership";
 import { prisma } from "@/lib/prisma";
 
@@ -12,18 +11,15 @@ export async function recordCheckIn(
   method: "QR" | "DESK",
 ) {
   const date = todayIST();
-  try {
-    const c = await prisma.checkIn.create({
-      data: { gymId: member.gymId, memberId: member.id, date, method },
-    });
-    return { at: c.at, first: true };
-  } catch (e) {
-    if (!isUniqueViolation(e)) throw e;
-    const c = await prisma.checkIn.findUniqueOrThrow({
-      where: { memberId_date: { memberId: member.id, date } },
-    });
-    return { at: c.at, first: false };
-  }
+  // skipDuplicates: a repeat scan is a no-op (no error), then read the day's row.
+  const { count } = await prisma.checkIn.createMany({
+    data: { gymId: member.gymId, memberId: member.id, date, method },
+    skipDuplicates: true,
+  });
+  const c = await prisma.checkIn.findUniqueOrThrow({
+    where: { memberId_date: { memberId: member.id, date } },
+  });
+  return { at: c.at, first: count === 1 };
 }
 
 // ponytail: one fixed code per gym (printable poster). If members check in from

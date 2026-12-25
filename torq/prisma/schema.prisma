@@ -115,6 +115,8 @@ model Gym {
   ratings         TrainerRating[]
   whatsapps       WhatsAppMessage[]
   checkIns        CheckIn[]
+  measurements    BodyMeasurement[]
+  progressPhotos  ProgressPhoto[]
 }
 
 model Profile {
@@ -160,21 +162,23 @@ model Profile {
   trainer   Profile?  @relation("TrainerClients", fields: [trainerId], references: [id])
   clients   Profile[] @relation("TrainerClients")
 
-  gym           Gym?              @relation(fields: [gymId], references: [id], onDelete: Cascade)
-  memberships   Membership[]
-  dailyLogs     DailyLog[]
-  foodEntries   FoodEntry[]
-  mealPlan      MealPlan?
-  photo         ProfilePhoto?
-  ratingsGiven  TrainerRating[]   @relation("RatingMember")
-  ratingsGot    TrainerRating[]   @relation("RatingTrainer")
-  referralsMade Referral[]        @relation("ReferralTrainer")
-  referredBy    Referral?         @relation("ReferralMember")
-  whatsapps     WhatsAppMessage[]
-  notifications Notification[]
-  workoutPlans  WorkoutPlan[]     @relation("PlanMember")
-  workoutLogs   WorkoutLog[]
-  checkIns      CheckIn[]
+  gym            Gym?              @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  memberships    Membership[]
+  dailyLogs      DailyLog[]
+  foodEntries    FoodEntry[]
+  mealPlan       MealPlan?
+  photo          ProfilePhoto?
+  ratingsGiven   TrainerRating[]   @relation("RatingMember")
+  ratingsGot     TrainerRating[]   @relation("RatingTrainer")
+  referralsMade  Referral[]        @relation("ReferralTrainer")
+  referredBy     Referral?         @relation("ReferralMember")
+  whatsapps      WhatsAppMessage[]
+  notifications  Notification[]
+  workoutPlans   WorkoutPlan[]     @relation("PlanMember")
+  workoutLogs    WorkoutLog[]
+  checkIns       CheckIn[]
+  measurements   BodyMeasurement[]
+  progressPhotos ProgressPhoto[]
 
   @@unique([gymId, email])
   @@index([gymId, role])
@@ -551,4 +555,40 @@ model WhatsAppMessage {
 
   @@unique([memberId, key])
   @@index([gymId, status])
+}
+
+// Tape measurements; one entry per member per day (re-saving the same day overwrites).
+model BodyMeasurement {
+  id         String   @id @default(uuid()) @db.Uuid
+  gymId      String   @db.Uuid
+  memberId   String   @db.Uuid
+  date       DateTime @db.Date
+  waistCm    Float?
+  chestCm    Float?
+  hipsCm     Float?
+  armCm      Float?
+  thighCm    Float?
+  bodyFatPct Float?
+  createdAt  DateTime @default(now())
+
+  gym    Gym     @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  member Profile @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@unique([memberId, date])
+}
+
+// Private body photos: only the member and their assigned trainer can see them.
+model ProgressPhoto {
+  id        String   @id @default(uuid()) @db.Uuid
+  gymId     String   @db.Uuid
+  memberId  String   @db.Uuid
+  date      DateTime @db.Date
+  data      Bytes
+  mime      String
+  createdAt DateTime @default(now())
+
+  gym    Gym     @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  member Profile @relation(fields: [memberId], references: [id], onDelete: Cascade)
+
+  @@index([memberId, date])
 }

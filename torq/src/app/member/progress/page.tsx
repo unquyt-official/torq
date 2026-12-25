@@ -1,5 +1,13 @@
 import type { Metadata } from "next";
-import { Droplets, Dumbbell, Flame, Lock, Sparkles, Zap } from "lucide-react";
+import {
+  Droplets,
+  Dumbbell,
+  Flame,
+  Lock,
+  MapPin,
+  Sparkles,
+  Zap,
+} from "lucide-react";
 
 import {
   Card,
@@ -8,6 +16,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { BodyProgress } from "@/components/body-progress";
 import { HistoryStrip } from "@/components/charts/history-strip";
 import { WeightChart } from "@/components/charts/weight-chart";
 import { PageHeader } from "@/components/page-header";
@@ -16,6 +25,7 @@ import { computeBadges, computeLevel } from "@/lib/achievements";
 import { requireProfile } from "@/lib/auth";
 import { effectiveGoals } from "@/lib/goals";
 import { todayIST } from "@/lib/membership";
+import { prisma } from "@/lib/prisma";
 import { getHistory, streak, weightSeries } from "@/lib/tracking";
 import { cn } from "@/lib/utils";
 import { WeightForm } from "./weight-form";
@@ -24,7 +34,20 @@ export const metadata: Metadata = { title: "Progress · Torq" };
 
 export default async function ProgressPage() {
   const member = await requireProfile(["MEMBER"]);
-  const history = await getHistory(member.id, todayIST(), 365);
+  const today = todayIST();
+  const [history, visits] = await Promise.all([
+    getHistory(member.id, today, 365),
+    prisma.checkIn.count({
+      where: {
+        memberId: member.id,
+        date: {
+          gte: new Date(
+            Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1),
+          ),
+        },
+      },
+    }),
+  ]);
   const goals = effectiveGoals(member);
   const last7 = history.slice(-7);
   const logged7 = last7.filter((d) => d.logged);
@@ -44,7 +67,7 @@ export default async function ProgressPage() {
         description="Small steps every day add up. Here's your journey."
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <StatCard
           featured
           icon={Flame}
@@ -61,6 +84,12 @@ export default async function ProgressPage() {
           label="Avg calories (7 days)"
           value={avg((d) => d.calories).toLocaleString("en-IN")}
           hint={`Target ${goals.calories.toLocaleString("en-IN")}`}
+        />
+        <StatCard
+          icon={MapPin}
+          label="Gym visits this month"
+          value={visits}
+          hint="Scan the desk QR when you arrive"
         />
         <StatCard
           icon={Droplets}
@@ -171,6 +200,8 @@ export default async function ProgressPage() {
           </CardContent>
         </Card>
       </div>
+
+      <BodyProgress memberId={member.id} editable />
 
       <Card>
         <CardHeader>

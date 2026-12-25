@@ -12,6 +12,7 @@ import { Avatar } from "@/components/avatar";
 import { ContactButtons } from "@/components/contact-buttons";
 import { PageHeader } from "@/components/page-header";
 import { ClientProgress } from "@/app/coach/client-progress";
+import { BodyProgress } from "@/components/body-progress";
 import { GoalsForm } from "@/app/coach/goals-form";
 import { CoachNoteForm } from "@/app/coach/note-form";
 import { MealCard } from "@/app/coach/meal-card";
@@ -149,6 +150,7 @@ export default async function ClientPage({
           </Card>
         </div>
       </div>
+      <BodyProgress memberId={client.id} editable={false} />
     </div>
   );
 }
