@@ -6,6 +6,7 @@ import { Gift } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { useFormAction } from "@/hooks/use-form-action";
+import { startTabSession } from "@/lib/tab-session";
 import { FormField } from "@/components/form-field";
 import { registerGym, type FormState } from "../actions";
 
@@ -22,7 +23,16 @@ export function SignupForm() {
 
   const fe = state.fieldErrors;
   return (
-    <form onSubmit={onSubmit} className="grid gap-4">
+    <form
+      // POST, so a submit before the page has finished loading never puts the
+      // password in the address bar.
+      method="post"
+      onSubmit={(e) => {
+        startTabSession();
+        onSubmit(e);
+      }}
+      className="grid gap-4"
+    >
       <Suspense fallback={null}>
         <InviteField />
       </Suspense>

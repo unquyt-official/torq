@@ -23,7 +23,7 @@ export default function SuspendedPage() {
 
 async function Paused() {
   const me = await getCurrentProfile();
-  if (!me) redirect("/login");
+  if (!me) redirect("/auth/signout");
   if (!me.gym?.suspendedAt) redirect("/dashboard");
   return (
     <div className="grid gap-4">

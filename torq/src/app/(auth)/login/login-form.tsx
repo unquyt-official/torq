@@ -2,6 +2,7 @@
 
 import { Button } from "@/components/ui/button";
 import { useFormAction } from "@/hooks/use-form-action";
+import { startTabSession } from "@/lib/tab-session";
 import { FormField } from "@/components/form-field";
 import { login, type FormState } from "../actions";
 
@@ -9,7 +10,16 @@ export function LoginForm() {
   const [state, onSubmit, pending] = useFormAction<FormState>(login, {});
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-4">
+    <form
+      // POST, so a submit before the page has finished loading never puts the
+      // password in the address bar.
+      method="post"
+      onSubmit={(e) => {
+        startTabSession();
+        onSubmit(e);
+      }}
+      className="grid gap-4"
+    >
       <FormField
         label="Email"
         name="email"

@@ -2,7 +2,7 @@ import "server-only";
 
 import { cookies, headers } from "next/headers";
 
-import { SESSION_COOKIE, SESSION_MAX_AGE } from "@/lib/session";
+import { SESSION_COOKIE } from "@/lib/session";
 
 /**
  * Calls the UnQuyt API (Django backend in /api). Server-side only.
@@ -98,17 +98,23 @@ export async function api<T = Record<string, unknown>>(
   }
 }
 
+export const COOKIE_ATTRS = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax" as const,
+  path: "/",
+};
+
 /** Store the session the API issued (login, signup, password change). */
 export async function setSession(token: string) {
   (await cookies()).set(SESSION_COOKIE, token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: SESSION_MAX_AGE,
+    ...COOKIE_ATTRS,
+    // No maxAge: a browser-session cookie, gone when the browser closes.
+    // (Closing just the tab is handled by the SessionGuard.)
   });
 }
 
 export async function clearSession() {
-  (await cookies()).delete(SESSION_COOKIE);
+  // Same attributes as setSession so every browser replaces the cookie.
+  (await cookies()).set(SESSION_COOKIE, "", { ...COOKIE_ATTRS, maxAge: 0 });
 }

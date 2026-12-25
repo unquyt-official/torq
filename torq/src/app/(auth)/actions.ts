@@ -71,6 +71,11 @@ export async function login(
 // ---------- Log out ----------
 
 export async function logout() {
+  // Cancel the session on the server too, so a copied or cached cookie stops
+  // working. This signs the person out on their other devices as well.
+  await api("/v1/auth/logout-all", { method: "POST", body: {} }).catch(
+    () => null,
+  );
   await clearSession();
   redirect("/login");
 }

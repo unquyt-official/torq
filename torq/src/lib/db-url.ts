@@ -4,7 +4,9 @@
  * transaction pool (6543) on the same host, with pgbouncer-safe settings.
  * Migrations keep using DIRECT_URL. Set DB_SESSION_POOL=1 to opt out.
  */
-export function runtimeDatabaseUrl(raw = process.env.DATABASE_URL): string | undefined {
+export function runtimeDatabaseUrl(
+  raw = process.env.DATABASE_URL,
+): string | undefined {
   if (!raw || process.env.DB_SESSION_POOL === "1") return raw;
   try {
     const u = new URL(raw);
@@ -12,8 +14,11 @@ export function runtimeDatabaseUrl(raw = process.env.DATABASE_URL): string | und
     if (u.port === "5432" || u.port === "") u.port = "6543";
     if (u.port !== "6543") return raw;
     u.searchParams.set("pgbouncer", "true");
-    if (!u.searchParams.has("connection_limit") || Number(u.searchParams.get("connection_limit")) > 3)
-      u.searchParams.set("connection_limit", process.env.VERCEL ? "1" : "3");
+    // A page runs several queries at once; with only 1 connection they queue
+    // and time out. The transaction pool shares server connections, so a few
+    // client connections per server instance are safe.
+    u.searchParams.set("connection_limit", process.env.VERCEL ? "3" : "5");
+    u.searchParams.set("pool_timeout", "20");
     return u.toString();
   } catch {
     return raw;

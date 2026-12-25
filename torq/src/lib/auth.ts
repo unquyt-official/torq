@@ -72,7 +72,9 @@ export function homePathFor(role: Role): string {
  */
 export async function requireProfile(roles?: Role[]): Promise<CurrentProfile> {
   const profile = await getCurrentProfile();
-  if (!profile || !profile.isActive) redirect("/login");
+  // Session no longer valid: clear the cookie first, or the login page would
+  // bounce straight back here.
+  if (!profile || !profile.isActive) redirect("/auth/signout");
   if (roles && !roles.includes(profile.role))
     redirect(homePathFor(profile.role));
   // UnQuyt suspended this gym: nobody in it can use the app until it's lifted.

@@ -58,6 +58,8 @@ def change_password(request):
 @endpoint(methods=("POST",))
 def logout_all(request):
     u = AuthUser.objects.get(id=request.caller.user.id)
+    if DEMO_EMAIL.match(u.email):  # shared demo logins: don't sign out other visitors
+        return {"ok": True}
     u.token_version += 1
     u.save(update_fields=["token_version"])
     return {"ok": True}

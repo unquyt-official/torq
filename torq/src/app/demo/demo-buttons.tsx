@@ -13,6 +13,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import type { DemoRole } from "@/lib/demo";
+import { startTabSession } from "@/lib/tab-session";
 import { demoLogin } from "./actions";
 
 const ROLES: {
@@ -79,6 +80,7 @@ export function DemoButtons() {
               disabled={busy !== null}
               onClick={() => {
                 setBusy(r.role);
+                startTabSession();
                 start(async () => {
                   const res = await demoLogin(r.role);
                   if (res?.error) {

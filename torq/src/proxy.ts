@@ -34,10 +34,28 @@ export async function proxy(request: NextRequest) {
   if (!isSignedIn && PORTAL_PREFIXES.some((p) => pathname.startsWith(p))) {
     return redirectTo("/login");
   }
-  if (isSignedIn && AUTH_PAGES.includes(pathname)) {
+  // ?signedout=1 comes from /auth/signout: always show the login page then,
+  // even if a stale cookie is still around, so we never redirect in a loop.
+  if (
+    isSignedIn &&
+    AUTH_PAGES.includes(pathname) &&
+    !request.nextUrl.searchParams.has("signedout")
+  ) {
     return redirectTo("/dashboard");
   }
-  return NextResponse.next();
+  const res = NextResponse.next();
+  if (
+    PORTAL_PREFIXES.some((p) => pathname.startsWith(p)) ||
+    pathname.startsWith("/invoice")
+  ) {
+    // Signed-in pages are never kept by the browser: Back after logging out
+    // can't show them again.
+    res.headers.set(
+      "Cache-Control",
+      "private, no-store, max-age=0, must-revalidate",
+    );
+  }
+  return res;
 }
 
 export const config = {

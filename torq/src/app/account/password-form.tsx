@@ -14,7 +14,7 @@ export function PasswordForm() {
   );
   const fe = state.fieldErrors;
   return (
-    <form onSubmit={onSubmit} className="grid gap-4">
+    <form method="post" onSubmit={onSubmit} className="grid gap-4">
       <FormField
         label="Current password"
         name="current"

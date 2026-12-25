@@ -1,12 +1,11 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { LogOut } from "lucide-react";
-
-import { logout } from "@/app/(auth)/actions";
 import { Avatar } from "@/components/avatar";
 import { GymAccent } from "@/components/gym-accent";
 import { GymLogo } from "@/components/gym-logo";
 import { Logo } from "@/components/logo";
+import { LogoutButton } from "@/components/logout-button";
+import { SessionGuard } from "@/components/session-guard";
 import { OfflineBanner } from "@/components/offline-banner";
 import { NotificationBell } from "@/components/notifications/bell";
 import { ThemePicker } from "@/components/theme-picker";
@@ -38,63 +37,65 @@ export function PortalShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="bg-muted/40 flex flex-1 flex-col">
-      <OfflineBanner />
-      <header className="bg-header text-header-foreground sticky top-0 z-30 shadow-md">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3">
-          <div className="flex items-center gap-3">
-            <Link href="/dashboard" aria-label="UnQuyt home">
-              <Logo className="text-header-foreground" />
-            </Link>
-            <Suspense fallback={<PortalPill name={portalName} />}>
-              <GymBadge portalName={portalName} />
-            </Suspense>
+    <SessionGuard>
+      <div className="bg-muted/40 flex flex-1 flex-col">
+        <OfflineBanner />
+        <header className="bg-header text-header-foreground sticky top-0 z-30 shadow-md">
+          <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3">
+            <div className="flex items-center gap-3">
+              <Link href="/dashboard" aria-label="UnQuyt home">
+                <Logo className="text-header-foreground" />
+              </Link>
+              <Suspense fallback={<PortalPill name={portalName} />}>
+                <GymBadge portalName={portalName} />
+              </Suspense>
+            </div>
+            {/* Top right: theme · notifications · you */}
+            <div className="flex items-center gap-1 sm:gap-2">
+              <ThemePicker />
+              <Suspense
+                fallback={
+                  <div className="bg-header-foreground/10 size-9 animate-pulse rounded-full" />
+                }
+              >
+                <NotificationBell />
+              </Suspense>
+              <Suspense
+                fallback={
+                  <div className="bg-header-foreground/10 size-9 animate-pulse rounded-full" />
+                }
+              >
+                <UserMenu />
+              </Suspense>
+            </div>
           </div>
-          {/* Top right: theme · notifications · you */}
-          <div className="flex items-center gap-1 sm:gap-2">
-            <ThemePicker />
-            <Suspense
-              fallback={
-                <div className="bg-header-foreground/10 size-9 animate-pulse rounded-full" />
-              }
-            >
-              <NotificationBell />
-            </Suspense>
-            <Suspense
-              fallback={
-                <div className="bg-header-foreground/10 size-9 animate-pulse rounded-full" />
-              }
-            >
-              <UserMenu />
-            </Suspense>
-          </div>
-        </div>
-        {/* The active-tab highlight reads the URL, so it streams in; the fallback shows the same tabs. */}
-        <Suspense
-          fallback={
-            <NavLinksFallback
+          {/* The active-tab highlight reads the URL, so it streams in; the fallback shows the same tabs. */}
+          <Suspense
+            fallback={
+              <NavLinksFallback
+                items={nav}
+                className={`mx-auto w-full max-w-6xl px-4 pb-3 ${tabBar ? "hidden md:flex" : ""}`}
+              />
+            }
+          >
+            <NavLinks
               items={nav}
               className={`mx-auto w-full max-w-6xl px-4 pb-3 ${tabBar ? "hidden md:flex" : ""}`}
             />
-          }
+          </Suspense>
+        </header>
+        <main
+          className={`mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8 ${tabBar ? "pb-28 md:pb-8" : ""}`}
         >
-          <NavLinks
-            items={nav}
-            className={`mx-auto w-full max-w-6xl px-4 pb-3 ${tabBar ? "hidden md:flex" : ""}`}
-          />
-        </Suspense>
-      </header>
-      <main
-        className={`mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8 ${tabBar ? "pb-28 md:pb-8" : ""}`}
-      >
-        {children}
-      </main>
-      {tabBar && (
-        <Suspense fallback={<TabBarFallback items={nav} />}>
-          <TabBar items={nav} />
-        </Suspense>
-      )}
-    </div>
+          {children}
+        </main>
+        {tabBar && (
+          <Suspense fallback={<TabBarFallback items={nav} />}>
+            <TabBar items={nav} />
+          </Suspense>
+        )}
+      </div>
+    </SessionGuard>
   );
 }
 
@@ -151,16 +152,7 @@ async function UserMenu() {
           className="ring-header-foreground/15 size-9 ring-2"
         />
       </Link>
-      <form action={logout}>
-        <button
-          type="submit"
-          aria-label="Log out"
-          title="Log out"
-          className="text-header-foreground/70 hover:bg-header-foreground/10 hover:text-header-foreground rounded-full p-2 transition-colors"
-        >
-          <LogOut className="size-4" />
-        </button>
-      </form>
+      <LogoutButton className="text-header-foreground/70 hover:bg-header-foreground/10 hover:text-header-foreground rounded-full p-2 transition-colors" />
     </div>
   );
 }
