@@ -7,7 +7,7 @@ import { Check, ImageUp, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { ACCENTS } from "@/lib/theme";
+import { ACCENTS, DEFAULT_ACCENT } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 import {
   removeGymLogo,
@@ -120,7 +120,7 @@ export function BrandingForm({
           aria-label="Brand colour"
         >
           {ACCENTS.map((a) => {
-            const on = (accent ?? "ember") === a.value;
+            const on = (accent ?? DEFAULT_ACCENT) === a.value;
             return (
               <button
                 key={a.value}

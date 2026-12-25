@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import { LogoMark } from "@/components/logo";
 
 /**
  * UnQuyt's loading feedback, in the gym's accent colour:
@@ -166,9 +167,7 @@ export function TorqLoader({ label = "Loading…" }: { label?: string }) {
       role="status"
       className="text-muted-foreground flex flex-col items-center justify-center gap-3 py-16 text-sm"
     >
-      <span className="torq-lift bg-primary text-primary-foreground font-heading grid size-12 place-items-center rounded-xl text-xl font-extrabold italic">
-        U.
-      </span>
+      <LogoMark className="torq-lift h-14" />
       <span>{label}</span>
     </div>
   );

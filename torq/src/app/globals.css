@@ -56,7 +56,6 @@
    shade of that hue, so the whole app reads as one colour family.
    html[data-accent] picks the hue; html.dark switches light/dark.
    ------------------------------------------------------------------ */
-:root,
 [data-accent="ember"] {
   --h: 45;
   --c: 0.19;
@@ -69,6 +68,7 @@
   --h: 155;
   --c: 0.13;
 }
+:root,
 [data-accent="violet"] {
   --h: 292;
   --c: 0.17;
@@ -351,4 +351,14 @@
   .torq-lift {
     animation-duration: 3s;
   }
+}
+
+/* The "Quyt" half of the UnQuyt wordmark: fixed brand violet, like the logo. */
+.unquyt-quyt {
+  background: linear-gradient(180deg, #b98cff 0%, #8b5cf6 55%, #6d28d9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  /* italic letters lean past the box; keep the "t" from being clipped */
+  padding-right: 0.08em;
 }

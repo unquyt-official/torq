@@ -2,6 +2,9 @@ export type ThemeMode = "system" | "light" | "dark";
 export type ThemeAccent =
   "ember" | "ocean" | "forest" | "violet" | "rose" | "mono";
 
+/** The UnQuyt brand colour; used when neither the person nor the gym picked one. */
+export const DEFAULT_ACCENT: ThemeAccent = "violet";
+
 export const THEME_STORAGE_KEY = "torq-theme";
 /** The gym's brand colour, saved by the portal; used when the person hasn't picked their own. */
 export const GYM_ACCENT_KEY = "torq-gym-accent";
@@ -12,6 +15,12 @@ export const ACCENTS: {
   swatch: string;
   mood: string;
 }[] = [
+  {
+    value: "violet",
+    label: "Violet",
+    swatch: "oklch(0.56 0.17 292)",
+    mood: "Electric violet: the UnQuyt colour",
+  },
   {
     value: "ember",
     label: "Ember",
@@ -29,12 +38,6 @@ export const ACCENTS: {
     label: "Forest",
     swatch: "oklch(0.58 0.13 155)",
     mood: "Fresh green: healthy habits",
-  },
-  {
-    value: "violet",
-    label: "Violet",
-    swatch: "oklch(0.56 0.17 292)",
-    mood: "Electric violet: bold",
   },
   {
     value: "rose",
@@ -58,7 +61,7 @@ export const THEME_SCRIPT = `(function(){try{
 var d=document.documentElement,K=${JSON.stringify(THEME_STORAGE_KEY)};
 function read(){try{return JSON.parse(localStorage.getItem(K)||"{}")}catch(e){return {}}}
 var q=window.matchMedia("(prefers-color-scheme: dark)");
-function apply(){var t=read(),m=t.mode||"system";var g;try{g=localStorage.getItem(${JSON.stringify(GYM_ACCENT_KEY)})}catch(e){}d.dataset.accent=t.accent||g||"ember";
+function apply(){var t=read(),m=t.mode||"system";var g;try{g=localStorage.getItem(${JSON.stringify(GYM_ACCENT_KEY)})}catch(e){}d.dataset.accent=t.accent||g||${JSON.stringify(DEFAULT_ACCENT)};
 var dark=m==="dark"||(m==="system"&&q.matches);d.classList.toggle("dark",dark);d.style.colorScheme=dark?"dark":"light";}
 apply();q.addEventListener("change",apply);window.__torqApplyTheme=apply;
 }catch(e){}})();`;

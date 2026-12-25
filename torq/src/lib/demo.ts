@@ -114,7 +114,7 @@ export async function resetDemoGym() {
       subStatus: "ACTIVE",
       upiId: "torqdemo@okaxis",
       graceDays: 3,
-      brandAccent: "ember",
+      brandAccent: "violet",
       sweptOn: today,
     },
   });

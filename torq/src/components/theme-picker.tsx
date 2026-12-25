@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/popover";
 import {
   ACCENTS,
+  DEFAULT_ACCENT,
   GYM_ACCENT_KEY,
   THEME_STORAGE_KEY,
   type ThemeAccent,
@@ -39,9 +40,9 @@ function readRaw(): string | null {
 
 function gymAccent(): ThemeAccent {
   try {
-    return (localStorage.getItem(GYM_ACCENT_KEY) as ThemeAccent) || "ember";
+    return (localStorage.getItem(GYM_ACCENT_KEY) as ThemeAccent) || DEFAULT_ACCENT;
   } catch {
-    return "ember";
+    return DEFAULT_ACCENT;
   }
 }
 

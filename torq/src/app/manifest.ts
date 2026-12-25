@@ -11,13 +11,13 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#0f0f10",
-    theme_color: "#f2672a",
+    background_color: "#08254e",
+    theme_color: "#7c3aed",
     icons: [
-      { src: "/pwa-icon/192", sizes: "192x192", type: "image/png" },
-      { src: "/pwa-icon/512", sizes: "512x512", type: "image/png" },
+      { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
       {
-        src: "/pwa-icon/512",
+        src: "/icons/maskable-512.png",
         sizes: "512x512",
         type: "image/png",
         purpose: "maskable",
