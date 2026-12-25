@@ -35,7 +35,7 @@ export const getGymAccess = cache(async (gymId: string): Promise<GymAccess> => {
   });
   if (res.ok) return res;
   // API unreachable: work out the basics locally so pages still load.
-  console.error("entitlements fallback", res.error);
+  console.warn("Torq API unavailable, using local plan check:", res.error);
   const gym = await prisma.gym.findUniqueOrThrow({ where: { id: gymId } });
   const a = gymAccess(gym);
   return {

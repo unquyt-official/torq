@@ -11,6 +11,8 @@ def health(_request):
 
     config = {
         "database": bool(s.DATABASES.get("default", {}).get("NAME")),
+        # 6543 = Supabase transaction pooler (right for Vercel); 5432 = small session pool
+        "databasePort": str(s.DATABASES.get("default", {}).get("PORT") or ""),
         "authSecret": bool(s.AUTH_JWT_SECRET),
         "internalKey": bool(s.INTERNAL_API_KEY),
         "djangoSecret": bool(os.environ.get("DJANGO_SECRET_KEY")),

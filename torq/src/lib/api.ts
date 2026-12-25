@@ -57,17 +57,23 @@ export async function api<T = Record<string, unknown>>(
     // outside a request (scripts): no client IP
   }
   try {
-    const res = await fetch(base + path, {
-      method: opts.method ?? (opts.body === undefined ? "GET" : "POST"),
-      headers: h,
-      body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
-      cache: "no-store",
-      signal: AbortSignal.timeout(opts.timeoutMs ?? 30_000),
-    });
-    const data = (await res.json().catch(() => ({}))) as Record<
-      string,
-      unknown
-    >;
+    const send = () =>
+      fetch(base + path, {
+        method: opts.method ?? (opts.body === undefined ? "GET" : "POST"),
+        headers: h,
+        body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+        cache: "no-store",
+        signal: AbortSignal.timeout(opts.timeoutMs ?? 30_000),
+      });
+    let res = await send();
+    let data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    // Database briefly out of connections: the API failed before doing any
+    // work, so one retry after a short pause is safe.
+    if (res.status === 503 && data.code === "db_unavailable") {
+      await new Promise((r) => setTimeout(r, 700));
+      res = await send();
+      data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    }
     if (!res.ok)
       return {
         ok: false,
