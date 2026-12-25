@@ -45,3 +45,10 @@ urlpatterns = [
     path("v1/superadmin/ai-test", sa.ai_test),
     path("v1/superadmin/alerts", sa.alerts_view),
 ]
+
+
+def not_found(request, exception=None):
+    return JsonResponse({"ok": False, "error": "Not found", "path": request.path}, status=404)
+
+
+handler404 = not_found
