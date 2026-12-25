@@ -12,6 +12,7 @@ import {
   LineChart,
   Salad,
   Settings,
+  Sparkles,
   UserRound,
   Users,
   type LucideIcon,
@@ -33,6 +34,7 @@ const ICONS = {
   offers: BadgePercent,
   reminders: MessageCircle,
   referrals: Gift,
+  coach: Sparkles,
 } satisfies Record<string, LucideIcon>;
 
 export type NavItem = { href: string; label: string; icon: keyof typeof ICONS };

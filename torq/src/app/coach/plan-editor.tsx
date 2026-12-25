@@ -36,6 +36,8 @@ import {
   saveAsTemplate,
   saveMemberPlan,
 } from "./plan-actions";
+import { aiWorkoutPlan } from "./ai-actions";
+import { AiDraft } from "./ai-draft";
 
 type Day = { title: string; exercises: PlannedExerciseInput[] };
 type Week = Partial<Record<number, Day>>;
@@ -154,11 +156,14 @@ export function PlanEditor({
       !window.confirm(`Replace the current week with "${t.name}"?`)
     )
       return;
-    setWeek(toWeek(t.plan));
-    setName(t.name);
-    setNotes(t.notes ?? "");
-    setSelected(t.plan.days[0]?.weekday ?? 1);
+    load(t.plan, t.name, t.notes);
     toast.success(`Loaded "${t.name}". Tweak it, then save.`);
+  };
+  const load = (plan: PlanInput, n: string, no: string | null) => {
+    setWeek(toWeek(plan));
+    setName(n);
+    setNotes(no ?? "");
+    setSelected(plan.days[0]?.weekday ?? 1);
   };
 
   const save = () =>
@@ -200,6 +205,12 @@ export function PlanEditor({
 
   return (
     <div className="grid gap-6 pb-24">
+      <AiDraft
+        generate={(brief) => aiWorkoutPlan(memberId, brief)}
+        onDraft={(p) => load(p, p.name, p.notes)}
+        hasWork={trainingDays > 0}
+        placeholder="Optional brief, e.g. 4 days a week, beginner, knee pain on squats, 45-minute sessions"
+      />
       {/* Plan details */}
       <Card>
         <CardContent className="grid gap-4 sm:grid-cols-[1fr_280px]">

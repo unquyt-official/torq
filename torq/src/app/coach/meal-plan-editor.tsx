@@ -26,6 +26,8 @@ import {
 } from "@/lib/meal-shared";
 import { cn } from "@/lib/utils";
 import { removeMealPlan, saveMealPlan } from "./meal-actions";
+import { aiMealPlan } from "./ai-actions";
+import { AiDraft } from "./ai-draft";
 
 type Meal = MealItemInput["meal"];
 
@@ -125,6 +127,16 @@ export function MealPlanEditor({
 
   return (
     <div className="grid gap-6 pb-24">
+      <AiDraft
+        generate={(brief) => aiMealPlan(memberId, brief)}
+        onDraft={(p) => {
+          setItems(p.items);
+          setName(p.name);
+          setNotes(p.notes ?? "");
+        }}
+        hasWork={items.length > 0}
+        placeholder="Optional brief, e.g. low budget, hostel mess lunch, no milk, early-morning workouts"
+      />
       <Card>
         <CardContent className="grid gap-4 sm:grid-cols-[1fr_320px]">
           <div className="grid gap-1.5">
