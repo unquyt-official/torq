@@ -1,9 +1,8 @@
 "use server";
 
-import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
 
-import { AI_MODEL, FALLBACK, ai, aiErrorMessage, memberFacts } from "@/lib/ai";
+import { aiJson, memberFacts } from "@/lib/ai";
 import { coachable } from "@/lib/coach";
 import { FOOD_PRESETS, suitsDiet } from "@/lib/foods";
 import {
@@ -11,7 +10,6 @@ import {
   presetItem,
   type MealPlanInput,
 } from "@/lib/meal-shared";
-import { getGymAccess } from "@/lib/billing";
 import { prisma } from "@/lib/prisma";
 import { getExerciseOptions } from "@/lib/workouts";
 import {
@@ -22,9 +20,6 @@ import {
 
 type AiResult<T> = { ok: true; plan: T } | { ok: false; error: string };
 
-const AI_PLAN_ERROR =
-  "AI Coach is part of the Pro and Elite plans. Ask the gym owner to upgrade on the Billing page.";
-
 const briefSchema = z.string().trim().max(600);
 const clamp = (n: number, lo: number, hi: number) =>
   Math.min(hi, Math.max(lo, Math.round(n)));
@@ -34,25 +29,6 @@ async function memberFor(memberId: string) {
   if (!m) return null;
   const p = await prisma.profile.findUniqueOrThrow({ where: { id: m.id } });
   return { ...m, profile: p };
-}
-
-/** One structured-output call; the shape is guaranteed or we throw. */
-async function generate<T extends z.ZodType>(
-  schema: T,
-  system: string,
-  prompt: string,
-): Promise<z.infer<T>> {
-  const res = await ai().beta.messages.parse({
-    ...FALLBACK(),
-    model: AI_MODEL,
-    max_tokens: 16000,
-    output_config: { effort: "medium", format: betaZodOutputFormat(schema) },
-    system,
-    messages: [{ role: "user", content: prompt }],
-  });
-  if (res.stop_reason !== "end_turn" || !res.parsed_output)
-    throw new Error(`AI stopped: ${res.stop_reason}`);
-  return res.parsed_output;
 }
 
 const SYSTEM =
@@ -89,8 +65,6 @@ export async function aiWorkoutPlan(
 ): Promise<AiResult<PlanInput>> {
   const m = await memberFor(memberId);
   if (!m) return { ok: false, error: "You can't plan for this member." };
-  if (!(await getGymAccess(m.gymId)).canUseAi)
-    return { ok: false, error: AI_PLAN_ERROR };
   const extra = briefSchema.safeParse(brief);
   if (!extra.success)
     return { ok: false, error: "Keep the brief under 600 characters." };
@@ -104,52 +78,51 @@ export async function aiWorkoutPlan(
     )
     .join("\n");
 
-  try {
-    const out = await generate(
-      aiWorkout,
-      SYSTEM,
-      `Member:\n${memberFacts(m.profile)}\n\n` +
-        `Trainer's brief: ${extra.data || "none, choose sensible days and level for this member"}\n\n` +
-        `Build a weekly workout plan: 3-6 training days, 4-8 exercises per day, rest days left out. ` +
-        `Use only these exercises, by code:\n${list}`,
-    );
-    const seen = new Set<number>();
-    const plan: PlanInput = {
-      name: out.name.slice(0, 80) || `${m.fullName.split(" ")[0]}'s plan`,
-      notes: out.notes.slice(0, 500) || null,
-      days: out.days
-        .filter(
-          (d) =>
-            d.weekday >= 1 &&
-            d.weekday <= 7 &&
-            !seen.has(d.weekday) &&
-            seen.add(d.weekday),
-        )
-        .map((d) => ({
-          weekday: d.weekday,
-          title: d.title.slice(0, 40) || "Workout",
-          exercises: d.exercises
-            .filter((e) => codes.has(e.code)) // drop anything not in the library
-            .slice(0, 15)
-            .map((e) => ({
-              exerciseId: codes.get(e.code)!,
-              sets: clamp(e.sets, 1, 10),
-              reps: e.reps.slice(0, 20) || "10",
-              weightKg: null, // the trainer sets loads
-              restSec: clamp(e.restSec, 0, 600),
-              notes: e.notes?.slice(0, 200) || null,
-            })),
-        }))
-        .filter((d) => d.exercises.length)
-        .sort((a, b) => a.weekday - b.weekday),
-    };
-    const ok = planInputSchema.safeParse(plan);
-    if (!ok.success || !plan.days.length)
-      return { ok: false, error: "The AI draft didn't fit. Try again." };
-    return { ok: true, plan: ok.data };
-  } catch (e) {
-    return { ok: false, error: aiErrorMessage(e) };
-  }
+  const res = await aiJson(
+    "workout_draft",
+    aiWorkout,
+    SYSTEM,
+    `Member:\n${memberFacts(m.profile)}\n\n` +
+      `Trainer's brief: ${extra.data || "none, choose sensible days and level for this member"}\n\n` +
+      `Build a weekly workout plan: 3-6 training days, 4-8 exercises per day, rest days left out. ` +
+      `Use only these exercises, by code:\n${list}`,
+  );
+  if (!res.ok) return res;
+  const out = res.value;
+  const seen = new Set<number>();
+  const plan: PlanInput = {
+    name: out.name.slice(0, 80) || `${m.fullName.split(" ")[0]}'s plan`,
+    notes: out.notes.slice(0, 500) || null,
+    days: out.days
+      .filter(
+        (d) =>
+          d.weekday >= 1 &&
+          d.weekday <= 7 &&
+          !seen.has(d.weekday) &&
+          seen.add(d.weekday),
+      )
+      .map((d) => ({
+        weekday: d.weekday,
+        title: d.title.slice(0, 40) || "Workout",
+        exercises: d.exercises
+          .filter((e) => codes.has(e.code)) // drop anything not in the library
+          .slice(0, 15)
+          .map((e) => ({
+            exerciseId: codes.get(e.code)!,
+            sets: clamp(e.sets, 1, 10),
+            reps: e.reps.slice(0, 20) || "10",
+            weightKg: null, // the trainer sets loads
+            restSec: clamp(e.restSec, 0, 600),
+            notes: e.notes?.slice(0, 200) || null,
+          })),
+      }))
+      .filter((d) => d.exercises.length)
+      .sort((a, b) => a.weekday - b.weekday),
+  };
+  const ok = planInputSchema.safeParse(plan);
+  if (!ok.success || !plan.days.length)
+    return { ok: false, error: "The AI draft didn't fit. Try again." };
+  return { ok: true, plan: ok.data };
 }
 
 // ---------- Meals ----------
@@ -175,8 +148,6 @@ export async function aiMealPlan(
 ): Promise<AiResult<MealPlanInput>> {
   const m = await memberFor(memberId);
   if (!m) return { ok: false, error: "You can't plan for this member." };
-  if (!(await getGymAccess(m.gymId)).canUseAi)
-    return { ok: false, error: AI_PLAN_ERROR };
   const extra = briefSchema.safeParse(brief);
   if (!extra.success)
     return { ok: false, error: "Keep the brief under 600 characters." };
@@ -192,34 +163,30 @@ export async function aiMealPlan(
     )
     .join("\n");
 
-  try {
-    const out = await generate(
-      aiMeals,
-      SYSTEM,
-      `Member:\n${memberFacts(m.profile)}\n\n` +
-        `Trainer's brief: ${extra.data || "none"}\n\n` +
-        `Build one day of home-style Indian meals (breakfast, lunch, snack, dinner) that lands within about 5% of the calorie target and meets the protein target. ` +
-        `Use only these foods (name | serving | per serving):\n${list}`,
-    );
-    const items = out.items.flatMap((i) => {
-      const name = byName.get(i.food.trim().toLowerCase());
-      if (!name) return []; // not in the list: drop it
-      const servings = Math.min(
-        4,
-        Math.max(0.5, Math.round(i.servings * 2) / 2),
-      );
-      return [presetItem(i.meal, name, servings)];
-    });
-    const plan = {
-      name: out.name.slice(0, 80) || `${m.fullName.split(" ")[0]}'s meal plan`,
-      notes: out.notes.slice(0, 500) || null,
-      items: items.slice(0, 40),
-    };
-    const ok = mealPlanInputSchema.safeParse(plan);
-    if (!ok.success)
-      return { ok: false, error: "The AI draft didn't fit. Try again." };
-    return { ok: true, plan: ok.data };
-  } catch (e) {
-    return { ok: false, error: aiErrorMessage(e) };
-  }
+  const res = await aiJson(
+    "meal_draft",
+    aiMeals,
+    SYSTEM,
+    `Member:\n${memberFacts(m.profile)}\n\n` +
+      `Trainer's brief: ${extra.data || "none"}\n\n` +
+      `Build one day of home-style Indian meals (breakfast, lunch, snack, dinner) that lands within about 5% of the calorie target and meets the protein target. ` +
+      `Use only these foods (name | serving | per serving):\n${list}`,
+  );
+  if (!res.ok) return res;
+  const out = res.value;
+  const items = out.items.flatMap((i) => {
+    const name = byName.get(i.food.trim().toLowerCase());
+    if (!name) return []; // not in the list: drop it
+    const servings = Math.min(4, Math.max(0.5, Math.round(i.servings * 2) / 2));
+    return [presetItem(i.meal, name, servings)];
+  });
+  const plan = {
+    name: out.name.slice(0, 80) || `${m.fullName.split(" ")[0]}'s meal plan`,
+    notes: out.notes.slice(0, 500) || null,
+    items: items.slice(0, 40),
+  };
+  const ok = mealPlanInputSchema.safeParse(plan);
+  if (!ok.success)
+    return { ok: false, error: "The AI draft didn't fit. Try again." };
+  return { ok: true, plan: ok.data };
 }

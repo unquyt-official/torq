@@ -10,7 +10,7 @@ import {
   Sparkles,
 } from "lucide-react";
 
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar } from "@/components/avatar";
 import { ProgressRing } from "@/components/charts/progress-ring";

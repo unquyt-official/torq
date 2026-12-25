@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { MessageCircle } from "lucide-react";
 
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { FormField } from "@/components/form-field";
 import { FormStatus } from "@/components/form-status";
 import { SelectField } from "@/components/select-field";

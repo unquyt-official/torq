@@ -33,7 +33,7 @@ export function RotateCode() {
   return (
     <Button
       variant="outline"
-      disabled={pending}
+      loading={pending}
       className="print:hidden"
       onClick={() =>
         window.confirm("Make a new code? The old poster will stop working.") &&
@@ -51,7 +51,7 @@ export function DeskCheckIn({ memberId }: { memberId: string }) {
     <Button
       variant="outline"
       size="sm"
-      disabled={pending}
+      loading={pending}
       onClick={() => run(() => deskCheckIn(memberId))}
     >
       <UserCheck /> {pending ? "Checking in…" : "Check in now"}

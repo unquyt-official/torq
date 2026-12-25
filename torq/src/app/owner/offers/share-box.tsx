@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Check, Copy, MessageCircle } from "lucide-react";
 
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 
 /** The gym's public join link with copy + WhatsApp share. */
 export function ShareBox({ url, gymName }: { url: string; gymName: string }) {

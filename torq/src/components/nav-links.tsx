@@ -4,7 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BadgePercent,
+  Bell,
+  Building2,
   Gift,
+  ShieldCheck,
   MessageCircle,
   ClipboardList,
   Dumbbell,
@@ -41,6 +44,9 @@ const ICONS = {
   checkin: QrCode,
   fees: IndianRupee,
   billing: CreditCard,
+  gyms: Building2,
+  alerts: Bell,
+  shield: ShieldCheck,
 } satisfies Record<string, LucideIcon>;
 
 export type NavItem = { href: string; label: string; icon: keyof typeof ICONS };

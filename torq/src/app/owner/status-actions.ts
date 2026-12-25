@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import type { FormState } from "@/lib/forms";
-import { memberLimitError } from "@/lib/billing";
+import { memberLimitError, membersChanged } from "@/lib/billing";
 import { requireOwner } from "@/lib/owner";
 import { todayIST } from "@/lib/membership";
 import { prisma } from "@/lib/prisma";
@@ -48,6 +48,7 @@ export async function setActive(
     where: { id: person.id },
     data: { isActive: active },
   });
+  if (person.role === "MEMBER") await membersChanged(gymId);
   const base = person.role === "TRAINER" ? "/owner/trainers" : "/owner/members";
   revalidatePath(base);
   revalidatePath(`${base}/${person.id}`);

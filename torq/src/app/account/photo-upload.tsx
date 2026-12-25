@@ -81,7 +81,7 @@ export function PhotoUpload({
           type="button"
           variant="outline"
           size="sm"
-          disabled={pending}
+          loading={pending}
           onClick={() => input.current?.click()}
         >
           <Camera />{" "}
@@ -92,7 +92,7 @@ export function PhotoUpload({
             type="button"
             variant="ghost"
             size="sm"
-            disabled={pending}
+            loading={pending}
             onClick={() =>
               start(async () => {
                 const fd = new FormData();

@@ -12,7 +12,7 @@ export function ClaimPaid({ membershipId }: { membershipId: string }) {
   return (
     <Button
       variant="outline"
-      disabled={pending}
+      loading={pending}
       onClick={() =>
         start(async () => {
           const r = await claimPaid(membershipId);

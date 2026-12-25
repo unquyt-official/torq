@@ -10,7 +10,7 @@ import { RatingSummary } from "@/components/rating-summary";
 import { PageHeader } from "@/components/page-header";
 import { requireOwner } from "@/lib/owner";
 import { prisma } from "@/lib/prisma";
-import { isAdminConfigured } from "@/lib/supabase/admin";
+import { isApiConfigured } from "@/lib/api";
 import { AccessPanel } from "../../access-panel";
 import { ActiveToggle } from "../../active-toggle";
 import { deleteTrainer } from "../actions";
@@ -88,7 +88,7 @@ export default async function TrainerPage({
             phone={trainer.phone}
             name={trainer.fullName}
             gymName={owner.gym?.name ?? "your gym"}
-            configured={isAdminConfigured()}
+            configured={isApiConfigured()}
           />
           <Card>
             <CardHeader>

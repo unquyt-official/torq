@@ -11,20 +11,34 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { PageHeader } from "@/components/page-header";
-import { activeMemberCount } from "@/lib/billing";
+import { api } from "@/lib/api";
+import { getGymAccess } from "@/lib/billing";
+import { formatInr } from "@/lib/labels";
 import { requireOwner } from "@/lib/owner";
 import { formatDateIST } from "@/lib/payments";
 import { prisma } from "@/lib/prisma";
-import { isRazorpayConfigured } from "@/lib/razorpay";
-import { gymAccess, planInfo, REFERRED_TRIAL_DAYS } from "@/lib/saas";
+import { planInfo, REFERRED_TRIAL_DAYS } from "@/lib/saas";
 import { InviteBox } from "./invite-box";
 import { CancelSubscription, PlanPicker } from "./plan-picker";
 
 export const metadata: Metadata = { title: "Billing · Torq" };
 
-export default async function BillingPage() {
+type Charge = {
+  id: string;
+  description: string;
+  amountPaise: number;
+  status: string;
+  payUrl: string | null;
+  createdAt: string;
+  lines: { label: string; amountPaise: number }[] | null;
+};
+
+export default async function BillingPage({
+  searchParams,
+}: PageProps<"/owner/billing">) {
   const { gymId } = await requireOwner();
-  const [gym, payments, referred, members, h] = await Promise.all([
+  const notice = (await searchParams).notice;
+  const [gym, payments, referred, access, h, chargesRes] = await Promise.all([
     prisma.gym.findUniqueOrThrow({ where: { id: gymId } }),
     prisma.saasPayment.findMany({
       where: { gymId },
@@ -36,10 +50,12 @@ export default async function BillingPage() {
       select: { id: true, name: true, city: true, referralRewardAt: true },
       orderBy: { createdAt: "desc" },
     }),
-    activeMemberCount(gymId),
+    getGymAccess(gymId),
     headers(),
+    api<{ charges: Charge[] }>("/v1/billing/charges"),
   ]);
-  const access = gymAccess(gym);
+  const members = access.activeMembers;
+  const charges = chargesRes.ok ? chargesRes.charges : [];
   const chosen = planInfo(gym.saasPlan);
   const cycleLabel = gym.billingCycle === "YEARLY" ? "yearly" : "monthly";
   const subscribed = ["ACTIVE", "SCHEDULED", "PAST_DUE"].includes(
@@ -101,6 +117,17 @@ export default async function BillingPage() {
   return (
     <div className="grid gap-6">
       <PageHeader title="Billing" description="Your Torq plan and payments." />
+      {notice === "trial-used" && (
+        <p
+          role="status"
+          className="flex items-start gap-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm"
+        >
+          <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600" />
+          We found an earlier Torq account with the same details whose free
+          trial has ended, so this account starts without a trial. Choose a plan
+          below to continue. If this is a mistake, contact Torq support.
+        </p>
+      )}
 
       <Card
         className={
@@ -137,7 +164,7 @@ export default async function BillingPage() {
           <h2 className="text-xl font-bold">
             {subscribed ? "Change plan" : "Choose a plan"}
           </h2>
-          {!isRazorpayConfigured() && (
+          {!access.billingConfigured && (
             <p className="rounded-lg border border-dashed p-3 text-sm">
               Online billing isn&apos;t connected yet (Razorpay keys missing),
               so the buttons below will show a setup message.
@@ -188,6 +215,54 @@ export default async function BillingPage() {
           )}
         </CardContent>
       </Card>
+
+      {charges.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="font-heading text-xl">Usage bills</CardTitle>
+            <CardDescription>
+              Charges for usage beyond your plan (extra members or AI), or
+              agreed with Torq.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-3">
+            {charges.map((c) => (
+              <div
+                key={c.id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3 text-sm"
+              >
+                <div className="grid gap-0.5">
+                  <span className="font-medium">{c.description}</span>
+                  {c.lines?.map((l, i) => (
+                    <span key={i} className="text-muted-foreground text-xs">
+                      {l.label}: {formatInr(l.amountPaise / 100)}
+                    </span>
+                  ))}
+                </div>
+                <div className="flex items-center gap-3">
+                  <strong>{formatInr(c.amountPaise / 100)}</strong>
+                  {c.status === "PAID" ? (
+                    <Badge variant="secondary">Paid</Badge>
+                  ) : c.status === "WAIVED" ? (
+                    <Badge variant="outline">Waived</Badge>
+                  ) : c.payUrl ? (
+                    <a
+                      href={c.payUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="bg-primary text-primary-foreground rounded-lg px-3 py-1.5 font-medium"
+                    >
+                      Pay now
+                    </a>
+                  ) : (
+                    <Badge variant="outline">Pending</Badge>
+                  )}
+                </div>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
 
       {payments.length > 0 && (
         <Card>

@@ -1,86 +1,115 @@
 # Putting Torq online
 
-A step-by-step checklist for going live on **Vercel** (hosting) with the **Supabase** project you already use (database and logins). It takes about an hour the first time.
+Torq is two apps in one repository, both hosted on **Vercel**, sharing one **Postgres** database:
+
+| App | Folder | What it does |
+| --- | --- | --- |
+| **Web** (Next.js) | `torq/` | Every screen gyms, trainers and members use. Reads gym data directly. |
+| **API** (Django) | `torq/api/` | Logins and sessions, gym signup checks, plan limits, AI gateway, Razorpay billing, Superadmin, alerts. |
+
+The database can be **any Postgres** (Supabase, Neon, AWS RDS…). Supabase is now only a database host; Torq no longer uses Supabase logins, so moving to another Postgres means changing `DATABASE_URL` and `DIRECT_URL`.
 
 ## 1. Before you start
 
-- A **GitHub** account with this repository pushed to it (private is fine).
-- A **Vercel** account (sign in with GitHub). The free Hobby plan is enough to test; use **Pro** once real gyms pay you, because Hobby is for non-commercial use.
-- Your Supabase project (`torq`, Mumbai region).
+- **GitHub** account with this repository pushed to it (private is fine).
+- **Vercel** account (sign in with GitHub). Hobby is fine for testing; use **Pro** once gyms pay you (Hobby is non-commercial only).
+- Your Postgres database (today: the Supabase project `torq`, Mumbai).
 
-## 2. Database connection for Vercel
+## 2. Database connection
 
-Vercel starts many short-lived servers, so the app should use Supabase's **transaction pooler** (port **6543**) in production. Migrations still use the session connection.
+Serverless apps open many short connections, so use a **transaction pooler** in production.
 
-In Supabase: **Project Settings → Database → Connection string**.
-
-| Variable | Value on Vercel |
+| Variable | Value |
 | --- | --- |
-| `DATABASE_URL` | Transaction pooler, port **6543**, ending in `?pgbouncer=true&connection_limit=1` |
-| `DIRECT_URL` | Session pooler, port **5432** (same as your `.env`) |
+| `DATABASE_URL` | Transaction pooler (Supabase: port **6543**) ending in `?pgbouncer=true&connection_limit=1` |
+| `DIRECT_URL` | Session/direct connection (Supabase: port **5432**). Only used for migrations. |
 
-Keep your local `.env` as it is.
+Prisma (in the web app) owns the database schema; migrations run automatically on each web deploy. The API maps the same tables and never runs Django migrations.
 
-## 3. Create the Vercel project
+## 3. Generate the shared secrets
+
+Make three long random strings (for example run `python -c "import secrets; print(secrets.token_urlsafe(48))"` three times):
+
+- `AUTH_JWT_SECRET`: signs login sessions. **Same value in both projects.**
+- `INTERNAL_API_KEY`: lets the web server call the API. **Same value in both projects.**
+- `CRON_SECRET`: protects the daily jobs.
+
+Use **different** values from your local `.env`.
+
+## 4. Create the API project (Django)
 
 1. Vercel → **Add New → Project** → import the repository.
-2. **Root Directory:** `torq`.
-3. Framework is detected as Next.js. The build command comes from `vercel.json` (`npm run vercel-build`), which also applies any new database migrations.
-4. Add the **environment variables** below, then **Deploy**.
+2. **Root Directory:** `torq/api`. Vercel detects Python from `requirements.txt`; `vercel.json` sends every request to Django and runs the daily job at 6:15 AM IST.
+3. Environment variables:
 
-| Variable | Where it comes from | Required |
+| Variable | Value | Required |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project Settings → API | Yes |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase → Project Settings → API | Yes |
-| `DATABASE_URL` | See section 2 | Yes |
-| `DIRECT_URL` | See section 2 | Yes |
-| `SUPABASE_SECRET_KEY` | Supabase → API Keys → Secret keys | Yes |
-| `CRON_SECRET` | Any long random string you make up | Yes |
-| `ANTHROPIC_API_KEY` | platform.claude.com → API keys | For the AI Coach |
-| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Razorpay → Account & Settings → API Keys | To bill gyms |
-| `RAZORPAY_WEBHOOK_SECRET` | The secret you choose in step 5b | To bill gyms |
-| `PLATFORM_ADMIN_EMAILS` | Your own login email (comma-separate several) | For /admin |
+| `DATABASE_URL` | Section 2 | Yes |
+| `AUTH_JWT_SECRET`, `INTERNAL_API_KEY`, `CRON_SECRET` | Section 3 | Yes |
+| `DJANGO_SECRET_KEY` | Another long random string | Yes |
+| `DJANGO_ALLOWED_HOSTS` | `.vercel.app` plus your API domain, comma-separated | Yes |
+| `APP_URL` | The web app's address (used in alert emails) | Yes |
+| `GEMINI_API_KEY` | aistudio.google.com/apikey | For AI (default provider) |
+| `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` | Only if you switch provider in Superadmin | Optional |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET`, `RAZORPAY_WEBHOOK_SECRET` | Section 6 | To bill gyms |
+| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD` **or** `RESEND_API_KEY`, plus `EMAIL_FROM` | Section 7 | For alert emails |
+| `ALERT_EMAIL_TO` | Extra alert recipients | Optional |
+
+4. **Deploy**, then open `https://<api address>/health`. It should say `{"ok": true}`.
+
+## 5. Create the web project (Next.js)
+
+1. Vercel → **Add New → Project** → same repository, **Root Directory:** `torq`.
+2. Environment variables:
+
+| Variable | Value | Required |
+| --- | --- | --- |
+| `DATABASE_URL`, `DIRECT_URL` | Section 2 | Yes |
+| `AUTH_JWT_SECRET`, `INTERNAL_API_KEY`, `CRON_SECRET` | Section 3 (same values as the API) | Yes |
+| `API_URL` | The API project's address, e.g. `https://torq-api.vercel.app` | Yes |
 | `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_TEMPLATE`, `WHATSAPP_TEMPLATE_LANG` | Your WhatsApp Business provider | Optional |
+
+3. **Deploy.** The web app's own daily job (`/api/cron/daily`, 6:00 AM IST) handles fees, grace periods and the demo gym reset.
 
 Type secrets straight into Vercel. Never paste them into chat or commit them.
 
-## 4. Point Supabase logins at the new address
+### Create your Superadmin login
 
-Supabase → **Authentication → URL Configuration**:
+On your computer, in `torq/api` (with the production `DATABASE_URL` in `torq/.env`, or exported in the terminal):
 
-- **Site URL:** your Vercel address, e.g. `https://torq-yourname.vercel.app` (or your own domain later).
-- **Redirect URLs:** add `https://<your address>/**`.
+```
+.venv\Scripts\python manage.py createsuperadmin you@yourcompany.in
+```
 
-Without this, password-reset emails link back to localhost.
+It asks for the password twice (it's never shown or saved in history). Sign in at `/login`; you land on `/superadmin`.
 
-## 5. Daily fee check
+## 6. Razorpay (gyms paying Torq)
 
-`vercel.json` runs `/api/cron/daily` every day at **6:00 AM IST**. It marks overdue fees, starts grace periods, deactivates members after the grace days and queues WhatsApp reminders. Vercel sends `CRON_SECRET` automatically, so nothing else is needed. You can see each run under **Vercel → Project → Settings → Cron Jobs**.
+1. Razorpay → finish business verification, and check **Subscriptions** and **Payment Links** are enabled.
+2. **Account & Settings → API Keys**: start with **test mode** keys (`rzp_test_…`).
+3. **Webhooks → Add**: URL `https://<api address>/v1/razorpay/webhook`, events `subscription.*` and `payment_link.paid`, `payment_link.cancelled`, `payment_link.expired`, and a secret you choose.
+4. Put the keys and the webhook secret in the **API** project.
 
-## 5b. Razorpay (gyms paying Torq)
+Duplicate payments are prevented three ways: each checkout click carries an idempotency key and the gym is locked while a checkout is created (an unpaid checkout for the same plan is reused); each webhook event is applied once (by `X-Razorpay-Event-Id`); and payment ids and payment links (our charge id is the Razorpay `reference_id`) are unique.
 
-1. Create a Razorpay account and finish its business verification (KYC). Subscriptions must be enabled on your account; ask Razorpay support if the Subscriptions menu is missing.
-2. Start with **Test mode** keys (`rzp_test_...`) to try everything without real money.
-3. **Webhooks → Add new webhook**:
-   - URL: `https://<your address>/api/razorpay/webhook`
-   - Secret: make up a long random string and put the same value in `RAZORPAY_WEBHOOK_SECRET`.
-   - Events: all `subscription.*` events (authenticated, activated, charged, pending, halted, cancelled, completed, resumed).
-4. Torq creates the Razorpay plans by itself the first time a gym picks one. Prices live in `src/lib/saas.ts`.
-5. In test mode, pick a plan on **Owner → Billing** and pay with Razorpay's test UPI/card. The gym should show "Pro plan, billed monthly" within a few seconds.
-6. When it works, switch to **Live** keys, add a live webhook the same way, and redeploy.
+Usage bills: gyms set to **"bill the extra"** in Superadmin are billed on the 1st for the month before, by Razorpay payment link (SMS/email + in the app).
 
-## 5c. Demo gym and admin page
+## 7. Alert emails
 
-- `/demo` lets visitors log in to a sample gym with one click. It's built automatically the first time someone opens it and rebuilt every morning by the daily job. It needs only `SUPABASE_SECRET_KEY`.
-- `/admin` (for the emails in `PLATFORM_ADMIN_EMAILS`) shows every gym, its plan, trial and revenue, referral refunds to make, and a **Reset demo gym** button.
+Alerts (limits crossed, overage bills, payments, failed payments, possible duplicate signups) always appear in **Superadmin → Alerts**. To also get emails, set **either**:
 
-## 6. Your own domain (optional)
+- **Gmail SMTP** (free): `EMAIL_HOST=smtp.gmail.com`, `EMAIL_PORT=587`, `EMAIL_HOST_USER=<gmail>`, `EMAIL_HOST_PASSWORD=<an app password>` (Google Account → Security → App passwords), or
+- **Resend** (free tier): `RESEND_API_KEY`, with `EMAIL_FROM` on a domain you verified there.
 
-Vercel → Project → **Settings → Domains** → add e.g. `app.torq.in`, and follow the DNS instructions from your domain seller. Update the Supabase Site URL (step 4) to match.
+Emails go to every Superadmin login, plus `ALERT_EMAIL_TO` and the extra recipients in Superadmin → Settings.
+
+## 8. Your own domain (optional)
+
+Vercel → Project → **Settings → Domains** → add e.g. `app.torq.in`, and follow the DNS instructions from your domain seller. Give the API its own subdomain too (e.g. `api.torq.in`): then update `API_URL` (web), `DJANGO_ALLOWED_HOSTS` and `APP_URL` (API), and the Razorpay webhook URL.
 
 Each gym's sign-up page is already at `/join/<gym-slug>`. Separate addresses per gym (`powerhouse.torq.in`) need a domain with a wildcard record; that can come after the pilot.
 
-## 7. Backups
+## 9. Backups
 
 - **Supabase Pro** (about $25/month) keeps **daily backups for 7 days** that you can restore from the dashboard. Switch to Pro before a real gym relies on Torq.
 - On the **Free** plan, take your own copy at least weekly from a computer with PostgreSQL tools installed:
@@ -91,7 +120,7 @@ Each gym's sign-up page is already at `/join/<gym-slug>`. Separate addresses per
 
   Keep these files somewhere safe (not in the repository: they contain member data).
 
-## 8. Check it works
+## 10. Check it works
 
 After the first deploy, on your phone:
 
@@ -102,7 +131,7 @@ After the first deploy, on your phone:
 - [ ] Add a membership as "Not paid yet", pay by UPI as the member, then **Mark paid** as the owner and open the invoice.
 - [ ] Turn on airplane mode briefly: an "offline" bar appears, and the page finishes loading when signal returns.
 
-## 9. Pilot with a gym
+## 11. Pilot with a gym
 
 1. Create the gym's owner account and gym (your sign-up flow), then fill in **Settings**: UPI ID, GSTIN if any, logo, colour, grace days.
 2. Add membership plans and the gym's trainers.

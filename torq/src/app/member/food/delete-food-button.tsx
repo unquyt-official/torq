@@ -1,12 +1,14 @@
 "use client";
 
 import { useTransition } from "react";
+import { useProgress } from "@/components/progress";
 import { X } from "lucide-react";
 
 import { deleteFood } from "../actions";
 
 export function DeleteFoodButton({ id, name }: { id: string; name: string }) {
   const [pending, start] = useTransition();
+  useProgress(pending);
   return (
     <button
       type="button"

@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   // Fresh demo gym every day (visitors may have changed anything).
   let demo = "skipped";
-  if (process.env.SUPABASE_SECRET_KEY)
+  if (process.env.API_URL && process.env.INTERNAL_API_KEY)
     demo = await resetDemoGym().then(
       () => "reset",
       (e) => (console.error("demo reset", e), "failed"),

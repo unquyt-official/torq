@@ -35,10 +35,39 @@ export function SignupForm() {
           errors={fe?.gymName}
         />
         <FormField
-          label="City"
-          name="city"
-          autoComplete="address-level2"
-          errors={fe?.city}
+          label="Street address"
+          name="address"
+          autoComplete="street-address"
+          required
+          placeholder="Shop 4, Sai Plaza, FC Road"
+          errors={fe?.address}
+        />
+        <div className="grid grid-cols-2 gap-4">
+          <FormField
+            label="City"
+            name="city"
+            autoComplete="address-level2"
+            required
+            errors={fe?.city}
+          />
+          <FormField
+            label="Pincode"
+            name="pincode"
+            inputMode="numeric"
+            autoComplete="postal-code"
+            required
+            maxLength={6}
+            errors={fe?.pincode}
+          />
+        </div>
+        <FormField
+          label="GSTIN (optional)"
+          name="gstin"
+          autoCapitalize="characters"
+          maxLength={15}
+          placeholder="27ABCDE1234F1Z5"
+          hint="We check it matches your state. Printed on member invoices."
+          errors={fe?.gstin}
         />
       </fieldset>
 
@@ -57,6 +86,7 @@ export function SignupForm() {
           type="tel"
           autoComplete="tel"
           placeholder="+91 98765 43210"
+          required
           errors={fe?.phone}
         />
         <FormField
@@ -84,8 +114,8 @@ export function SignupForm() {
           {state.error}
         </p>
       )}
-      <Button type="submit" size="lg" disabled={pending}>
-        {pending ? "Creating your gym…" : "Create gym"}
+      <Button type="submit" size="lg" loading={pending}>
+        {pending ? "Checking your details…" : "Create gym"}
       </Button>
     </form>
   );

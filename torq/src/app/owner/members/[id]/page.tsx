@@ -31,7 +31,7 @@ import { timeIST } from "@/lib/checkin";
 import { requireOwner } from "@/lib/owner";
 import { DeskCheckIn } from "../../checkin/buttons";
 import { prisma } from "@/lib/prisma";
-import { isAdminConfigured } from "@/lib/supabase/admin";
+import { isApiConfigured } from "@/lib/api";
 import { getHistory } from "@/lib/tracking";
 import { ActiveToggle } from "../../active-toggle";
 import { AccessPanel } from "../../access-panel";
@@ -218,7 +218,7 @@ export default async function MemberPage({
             phone={member.phone}
             name={member.fullName}
             gymName={owner.gym?.name ?? "your gym"}
-            configured={isAdminConfigured()}
+            configured={isApiConfigured()}
           />
         </div>
       </div>

@@ -303,7 +303,7 @@ export function MealPlanEditor({
           </p>
           <div className="flex gap-2">
             {initial && (
-              <Button variant="ghost" onClick={remove} disabled={pending}>
+              <Button variant="ghost" onClick={remove} loading={pending}>
                 <Trash2 /> Remove
               </Button>
             )}

@@ -122,6 +122,35 @@ model Gym {
   referralRewardDue Boolean       @default(false) // referrer was already paying: refund a month by hand
   saasPayments      SaasPayment[]
 
+  // Verified business details (checked by the Torq API at signup / in Settings)
+  pincode      String?
+  state        String?
+  addressCheck String? // VERIFIED | MISMATCH | UNVERIFIED (pincode service down)
+  gstVerified  Boolean @default(false) // GSTIN format, checksum and state code passed
+
+  // Duplicate-account signals (normalised; compared when a new gym signs up)
+  ownerEmailNorm String?
+  phoneNorm      String? // last 10 digits
+  pan            String? // from the GSTIN
+  addressKey     String? // normalised address + pincode
+  signupIpHash   String?
+  riskStatus     String  @default("OK") // OK | FLAGGED | BLOCKED (trial refused: matched an expired trial)
+  riskNotes      String?
+
+  // Superadmin control
+  suspendedAt          DateTime?
+  suspendReason        String?
+  memberLimitOverride  Int? // null = plan default; -1 = unlimited
+  aiTokenLimitOverride Int? // monthly tokens; null = plan default
+  overageMode          String    @default("BLOCK") // BLOCK at the limit, or CHARGE for extra usage
+  overageMemberPaise   Int? // per extra member per month; null = platform default
+  overageTokenPaise    Int? // per extra 1,000 AI tokens; null = platform default
+
+  aiUsage        AiUsage[]
+  overageCharges OverageCharge[]
+  billingIntents BillingIntent[]
+  usageSnapshots UsageSnapshot[]
+
   profiles        Profile[]
   membershipPlans MembershipPlan[]
   memberships     Membership[]
@@ -139,6 +168,11 @@ model Gym {
   checkIns        CheckIn[]
   measurements    BodyMeasurement[]
   progressPhotos  ProgressPhoto[]
+
+  @@index([ownerEmailNorm])
+  @@index([phoneNorm])
+  @@index([pan])
+  @@index([addressKey])
 }
 
 model Profile {
@@ -179,6 +213,9 @@ model Profile {
   coachNote   String?
   coachNoteAt DateTime?
 
+  // AI tokens this person may use per day; null = platform default for their role
+  aiDailyTokenLimit Int?
+
   // Trainer assignment (members point to their trainer)
   trainerId String?   @db.Uuid
   trainer   Profile?  @relation("TrainerClients", fields: [trainerId], references: [id])
@@ -201,6 +238,7 @@ model Profile {
   checkIns       CheckIn[]
   measurements   BodyMeasurement[]
   progressPhotos ProgressPhoto[]
+  aiUsage        AiUsage[]
 
   @@unique([gymId, email])
   @@index([gymId, role])
@@ -646,4 +684,120 @@ model SaasPayment {
   paidAt            DateTime  @default(now())
 
   @@index([gymId, paidAt])
+}
+
+// ---------- Torq API (Django) tables ----------
+// Prisma owns the schema; the Django API in /api maps these with managed=False.
+
+/// A login. Replaces Supabase Auth. Profile.userId points here.
+model AuthUser {
+  id           String    @id @default(uuid()) @db.Uuid
+  email        String    @unique
+  passwordHash String // Django hasher format (pbkdf2_sha256$... or bcrypt$$2a$... imported from Supabase)
+  tokenVersion Int       @default(0) // bump to sign out everywhere
+  lastLoginAt  DateTime?
+  lastLoginIp  String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @default(now()) @updatedAt
+}
+
+/// One AI request: who, which provider, how many tokens.
+model AiUsage {
+  id           String   @id @default(uuid()) @db.Uuid
+  gymId        String?  @db.Uuid
+  gym          Gym?     @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  profileId    String?  @db.Uuid
+  profile      Profile? @relation(fields: [profileId], references: [id], onDelete: SetNull)
+  feature      String // workout_draft | meal_draft | coach_chat | ...
+  provider     String
+  model        String
+  inputTokens  Int      @default(0)
+  outputTokens Int      @default(0)
+  ok           Boolean  @default(true)
+  error        String?
+  createdAt    DateTime @default(now())
+
+  @@index([gymId, createdAt])
+  @@index([profileId, createdAt])
+}
+
+/// Superadmin settings (plan limits, AI provider, overage rates...). JSON per key.
+model PlatformSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @default(now()) @updatedAt
+}
+
+/// Something the superadmin should know (limit crossed, duplicate signup, payment failed...).
+model AdminAlert {
+  id        String    @id @default(uuid()) @db.Uuid
+  key       String    @unique // dedupe: the same alert is raised once
+  kind      String
+  severity  String    @default("info") // info | warning | critical
+  title     String
+  body      String?
+  gymId     String?   @db.Uuid
+  emailedAt DateTime?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([createdAt])
+}
+
+/// Peak usage per gym per month, for limits and overage billing.
+model UsageSnapshot {
+  id          String   @id @default(uuid()) @db.Uuid
+  gymId       String   @db.Uuid
+  gym         Gym      @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  period      String // YYYY-MM (IST)
+  peakMembers Int      @default(0)
+  updatedAt   DateTime @default(now()) @updatedAt
+
+  @@unique([gymId, period])
+}
+
+/// A charge for usage beyond the plan (or a manual charge), paid by Razorpay payment link.
+model OverageCharge {
+  id                String    @id @default(uuid()) @db.Uuid
+  gymId             String    @db.Uuid
+  gym               Gym       @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  idempotencyKey    String    @unique // e.g. overage:<gym>:<period>; manual:<uuid>
+  period            String?
+  kind              String // OVERAGE | MANUAL
+  description       String
+  lines             Json? // [{label, quantity, unitPaise, amountPaise}]
+  amountPaise       Int
+  status            String    @default("PENDING") // PENDING | SENT | PAID | WAIVED | CANCELLED
+  razorpayLinkId    String?   @unique
+  razorpayLinkUrl   String?
+  razorpayPaymentId String?   @unique
+  createdBy         String? // superadmin email, or "system"
+  createdAt         DateTime  @default(now())
+  paidAt            DateTime?
+
+  @@index([gymId, createdAt])
+}
+
+/// A subscription checkout attempt. The idempotency key makes retries return the same checkout.
+model BillingIntent {
+  id             String   @id @default(uuid()) @db.Uuid
+  gymId          String   @db.Uuid
+  gym            Gym      @relation(fields: [gymId], references: [id], onDelete: Cascade)
+  idempotencyKey String   @unique
+  plan           String
+  cycle          String
+  razorpaySubId  String?
+  shortUrl       String?
+  status         String   @default("CREATING") // CREATING | CREATED | FAILED
+  error          String?
+  createdAt      DateTime @default(now())
+
+  @@index([gymId, createdAt])
+}
+
+/// Every Razorpay webhook event processed, so a retried event is never applied twice.
+model RazorpayEvent {
+  id          String   @id // X-Razorpay-Event-Id
+  event       String
+  processedAt DateTime @default(now())
 }

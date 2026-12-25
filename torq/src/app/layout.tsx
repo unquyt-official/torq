@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow, Barlow_Condensed, Geist_Mono } from "next/font/google";
+import { Suspense } from "react";
 import { Toaster } from "sonner";
+
+import { TorqProgressBar } from "@/components/progress";
 
 import { THEME_SCRIPT } from "@/lib/theme";
 import "./globals.css";
@@ -58,6 +61,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col">
+        <Suspense fallback={null}>
+          <TorqProgressBar />
+        </Suspense>
         {children}
         <Toaster
           position="top-center"

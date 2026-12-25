@@ -17,7 +17,7 @@ import {
 } from "@/lib/forms";
 import { syncLoginEmail } from "@/lib/logins";
 import { prisma } from "@/lib/prisma";
-import { createClient } from "@/lib/supabase/server";
+import { api, setSession } from "@/lib/api";
 
 const contact = {
   fullName: z.string().trim().min(2, "Enter your name").max(80),
@@ -119,18 +119,16 @@ export async function changeMyPassword(
     return { error: "Passwords can't be changed in the demo." };
   const parsed = passwordSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return fieldErrors(parsed.error);
-  const supabase = await createClient();
-  const { data: auth } = await supabase.auth.getUser();
-  if (!auth.user?.email) return { error: "Please log in again." };
-  const check = await supabase.auth.signInWithPassword({
-    email: auth.user.email,
-    password: parsed.data.current,
+  const res = await api<{ token: string }>("/v1/auth/change-password", {
+    body: { current: parsed.data.current, new: parsed.data.next },
   });
-  if (check.error)
-    return { fieldErrors: { current: ["Current password is incorrect"] } };
-  const { error } = await supabase.auth.updateUser({
-    password: parsed.data.next,
-  });
-  if (error) return { error: `Couldn't change the password: ${error.message}` };
-  return { success: "Password changed. Use the new one next time you log in." };
+  if (!res.ok)
+    return res.fields?.current
+      ? { fieldErrors: { current: ["Current password is incorrect"] } }
+      : { error: res.error };
+  await setSession(res.token); // other devices are signed out; this one stays in
+  return {
+    success:
+      "Password changed. Other phones and computers have been signed out.",
+  };
 }

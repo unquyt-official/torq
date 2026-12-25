@@ -1,12 +1,12 @@
 import "server-only";
 
-import { createHmac } from "node:crypto";
+import { randomBytes } from "node:crypto";
 
 import { FOOD_PRESETS } from "@/lib/foods";
 import { presetItem } from "@/lib/meal-shared";
 import { addDays, membershipEndDate, todayIST } from "@/lib/membership";
 import { prisma } from "@/lib/prisma";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { api, isApiConfigured } from "@/lib/api";
 import { weekdayOf } from "@/lib/workouts";
 
 /**
@@ -24,18 +24,6 @@ export type DemoRole = keyof typeof DEMO_ACCOUNTS;
 
 export const isDemoEmail = (email?: string | null) =>
   !!email && Object.values(DEMO_ACCOUNTS).some((a) => a.email === email);
-
-/** Never shown to anyone: derived from the server's secret key, so no extra setting is needed. */
-export function demoPassword() {
-  const key = process.env.SUPABASE_SECRET_KEY;
-  if (!key) return null;
-  return (
-    createHmac("sha256", key)
-      .update("torq-demo-v1")
-      .digest("base64url")
-      .slice(0, 20) + "#D9"
-  );
-}
 
 const OTHER_MEMBERS = [
   "Priya Sharma",
@@ -63,39 +51,35 @@ function rng(seed: number) {
   };
 }
 
+/**
+ * Demo logins exist in the Torq API with an unguessable random password that
+ * nobody uses: visitors get a session from /v1/internal/demo-session instead.
+ */
 async function ensureAuthUsers() {
-  const admin = createAdminClient();
-  const password = demoPassword();
-  if (!admin || !password)
-    throw new Error("The demo needs SUPABASE_SECRET_KEY in .env.");
+  if (!isApiConfigured())
+    throw new Error("The demo needs API_URL and INTERNAL_API_KEY in .env.");
   const ids = {} as Record<DemoRole, string>;
-  let all: { id: string; email?: string }[] | null = null;
   for (const [role, acc] of Object.entries(DEMO_ACCOUNTS) as [
     DemoRole,
     (typeof DEMO_ACCOUNTS)[DemoRole],
   ][]) {
-    const created = await admin.auth.admin.createUser({
-      email: acc.email,
-      password,
-      email_confirm: true,
-      user_metadata: { full_name: acc.name },
+    const existing = await prisma.authUser.findUnique({
+      where: { email: acc.email },
+      select: { id: true },
     });
-    if (created.data.user) {
-      ids[role] = created.data.user.id;
+    if (existing) {
+      ids[role] = existing.id;
       continue;
     }
-    // Already exists: find it and make sure the password is the demo one.
-    if (!all) {
-      const { data, error } = await admin.auth.admin.listUsers({
-        perPage: 1000,
-      });
-      if (error) throw error;
-      all = data.users;
-    }
-    const user = all.find((u) => u.email === acc.email);
-    if (!user) throw created.error ?? new Error(`Couldn't create ${acc.email}`);
-    await admin.auth.admin.updateUserById(user.id, { password });
-    ids[role] = user.id;
+    const res = await api<{ userId: string }>("/v1/internal/logins", {
+      as: "internal",
+      body: {
+        email: acc.email,
+        password: randomBytes(24).toString("base64url"),
+      },
+    });
+    if (!res.ok) throw new Error(`Couldn't create ${acc.email}: ${res.error}`);
+    ids[role] = res.userId;
   }
   return ids;
 }

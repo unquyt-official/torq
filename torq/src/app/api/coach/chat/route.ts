@@ -1,7 +1,6 @@
 import { z } from "zod";
 
-import { AI_MODEL, FALLBACK, ai, aiErrorMessage, memberFacts } from "@/lib/ai";
-import { getGymAccess } from "@/lib/billing";
+import { aiText, memberFacts } from "@/lib/ai";
 import { getCurrentProfile } from "@/lib/auth";
 import { getMealPlan } from "@/lib/meals";
 import { todayIST } from "@/lib/membership";
@@ -28,16 +27,11 @@ Answer questions about training, form, food, recovery and motivation, using the 
 - You are not a doctor. For pain, injury, dizziness, chest pain or any medical condition, tell them to stop and speak to their trainer or a doctor.
 - Stay on fitness, food and wellbeing. Politely decline anything else.`;
 
-/** "Ask the coach": streams a plain-text reply for the signed-in member. */
+/** "Ask the coach": a plain-text reply for the signed-in member. */
 export async function POST(req: Request) {
   const me = await getCurrentProfile();
   if (!me || !me.isActive || me.role !== "MEMBER")
     return new Response("Sign in as a member.", { status: 401 });
-  if (!me.gymId || !(await getGymAccess(me.gymId)).canUseAi)
-    return new Response(
-      "The AI coach is part of your gym's Pro plan, which isn't active right now. Ask your trainer instead.",
-      { status: 402 },
-    );
   const parsed = bodySchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success || parsed.data.messages[0].role !== "user")
     return new Response("Bad request.", { status: 400 });
@@ -78,51 +72,17 @@ export async function POST(req: Request) {
       .join("\n")}`,
   ].join("\n\n");
 
-  let stream;
-  try {
-    stream = ai().beta.messages.stream({
-      ...FALLBACK(),
-      model: AI_MODEL,
-      max_tokens: 4000,
-      output_config: { effort: "low" },
-      system: `${SYSTEM}\n\n${context}`,
-      messages: parsed.data.messages,
-    });
-  } catch (e) {
-    return new Response(aiErrorMessage(e), { status: 503 });
-  }
-
-  const enc = new TextEncoder();
-  return new Response(
-    new ReadableStream({
-      async start(ctrl) {
-        try {
-          for await (const ev of stream) {
-            if (
-              ev.type === "content_block_delta" &&
-              ev.delta.type === "text_delta"
-            )
-              ctrl.enqueue(enc.encode(ev.delta.text));
-          }
-          const final = await stream.finalMessage();
-          if (final.stop_reason === "refusal")
-            ctrl.enqueue(
-              enc.encode("\n\nI can't help with that one. Ask your trainer."),
-            );
-        } catch (e) {
-          ctrl.enqueue(enc.encode(`\n\n⚠️ ${aiErrorMessage(e)}`));
-        }
-        ctrl.close();
-      },
-      cancel() {
-        stream.abort();
-      },
-    }),
-    {
-      headers: {
-        "Content-Type": "text/plain; charset=utf-8",
-        "Cache-Control": "no-store",
-      },
-    },
+  // The Torq API checks the plan, the member's daily limit and the gym's budget.
+  const reply = await aiText(
+    "coach_chat",
+    `${SYSTEM}\n\n${context}`,
+    parsed.data.messages,
+    1500,
   );
+  return new Response(reply.ok ? reply.value : `⚠️ ${reply.error}`, {
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "no-store",
+    },
+  });
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import { useProgress } from "@/components/progress";
 import { Minus, Plus, Search } from "lucide-react";
 import { toast } from "sonner";
 
@@ -22,6 +23,7 @@ export function FoodLogger({ defaultMeal }: { defaultMeal: string }) {
   const [query, setQuery] = useState("");
   const [justAdded, setJustAdded] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
+  useProgress(pending);
   const [custom, onCustom, customPending] = useFormAction<FormState>(
     addCustomFood,
     {},

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Check, Copy, MessageCircle } from "lucide-react";
 
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 
 /** The gym's Torq invite link, with copy and WhatsApp share. */
 export function InviteBox({ url }: { url: string }) {

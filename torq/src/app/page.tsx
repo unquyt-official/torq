@@ -9,7 +9,7 @@ import {
   Users,
 } from "lucide-react";
 
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { Logo } from "@/components/logo";
 import { ThemePicker } from "@/components/theme-picker";
 import { formatInr } from "@/lib/labels";

@@ -7,14 +7,14 @@ import { z } from "zod";
 import type { FormState } from "@/lib/forms";
 import { requireOwner } from "@/lib/owner";
 import { prisma } from "@/lib/prisma";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { api, isApiConfigured } from "@/lib/api";
 
 export type AccessState = FormState & {
   credentials?: { email: string; password: string };
 };
 
 const NOT_CONFIGURED =
-  "Portal logins aren't set up yet: add SUPABASE_SECRET_KEY to the server's .env.";
+  "Portal logins aren't set up yet: add API_URL and INTERNAL_API_KEY to the server's .env.";
 
 /** Easy to read aloud or type on a phone, e.g. "torq-4821-km". */
 function temporaryPassword(): string {
@@ -44,8 +44,7 @@ export async function grantAccess(
   _prev: AccessState,
   formData: FormData,
 ): Promise<AccessState> {
-  const admin = createAdminClient();
-  if (!admin) return { error: NOT_CONFIGURED };
+  if (!isApiConfigured()) return { error: NOT_CONFIGURED };
   const person = await loadPerson(formData);
   if (!person) return { error: "Person not found." };
   if (person.userId) return { error: "They already have portal access." };
@@ -53,24 +52,16 @@ export async function grantAccess(
     return { error: "Add an email address first. It's their login ID." };
 
   const password = temporaryPassword();
-  const { data, error } = await admin.auth.admin.createUser({
-    email: person.email,
-    password,
-    email_confirm: true, // the owner vouches for the address; no email needed
-    user_metadata: { full_name: person.fullName },
+  // The owner vouches for the address; no confirmation email needed.
+  const res = await api<{ userId: string }>("/v1/internal/logins", {
+    as: "internal",
+    body: { email: person.email, password },
   });
-  if (error || !data.user) {
-    const taken = error?.message.toLowerCase().includes("already");
-    return {
-      error: taken
-        ? "This email already has a Torq login (maybe at another gym). Use a different email."
-        : `Couldn't create the login: ${error?.message ?? "unknown error"}`,
-    };
-  }
+  if (!res.ok) return { error: res.error };
 
   await prisma.profile.update({
     where: { id: person.id },
-    data: { userId: data.user.id },
+    data: { userId: res.userId },
   });
   revalidatePerson(person);
   return {
@@ -84,17 +75,18 @@ export async function resetAccessPassword(
   _prev: AccessState,
   formData: FormData,
 ): Promise<AccessState> {
-  const admin = createAdminClient();
-  if (!admin) return { error: NOT_CONFIGURED };
+  if (!isApiConfigured()) return { error: NOT_CONFIGURED };
   const person = await loadPerson(formData);
   if (!person?.userId || !person.email)
     return { error: "They don't have portal access." };
 
   const password = temporaryPassword();
-  const { error } = await admin.auth.admin.updateUserById(person.userId, {
-    password,
+  const res = await api(`/v1/internal/logins/${person.userId}`, {
+    method: "PATCH",
+    as: "internal",
+    body: { password }, // also signs them out on other devices
   });
-  if (error) return { error: `Couldn't reset the password: ${error.message}` };
+  if (!res.ok) return { error: `Couldn't reset the password: ${res.error}` };
   return {
     success: "New password set. Share it now; it won't be shown again.",
     credentials: { email: person.email, password },
@@ -105,15 +97,16 @@ export async function revokeAccess(
   _prev: AccessState,
   formData: FormData,
 ): Promise<AccessState> {
-  const admin = createAdminClient();
-  if (!admin) return { error: NOT_CONFIGURED };
+  if (!isApiConfigured()) return { error: NOT_CONFIGURED };
   const person = await loadPerson(formData);
   if (!person?.userId) return { error: "They don't have portal access." };
 
-  const { error } = await admin.auth.admin.deleteUser(person.userId);
-  if (error && !error.message.toLowerCase().includes("not found")) {
-    return { error: `Couldn't remove access: ${error.message}` };
-  }
+  const res = await api(`/v1/internal/logins/${person.userId}`, {
+    method: "DELETE",
+    as: "internal",
+  });
+  if (!res.ok && res.status !== 404)
+    return { error: `Couldn't remove access: ${res.error}` };
   await prisma.profile.update({
     where: { id: person.id },
     data: { userId: null },

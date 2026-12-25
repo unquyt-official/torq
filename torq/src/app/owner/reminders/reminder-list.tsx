@@ -4,7 +4,8 @@ import { useOptimistic, useTransition } from "react";
 import { Check, MessageCircle, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 import { markSent, runCheckNow } from "./actions";
 
 type Msg = {

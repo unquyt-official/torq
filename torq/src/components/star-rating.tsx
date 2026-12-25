@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { useProgress } from "@/components/progress";
 import { Star } from "lucide-react";
 import { toast } from "sonner";
 
@@ -54,6 +55,7 @@ export function RateTrainer({
   const [comment, setComment] = useState(initial?.comment ?? "");
   const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
+  useProgress(pending);
   const save = (s: number) =>
     start(async () => {
       const r = await rateTrainer({

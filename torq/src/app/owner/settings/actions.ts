@@ -11,6 +11,7 @@ import {
   optionalText,
   type FormState,
 } from "@/lib/forms";
+import { api } from "@/lib/api";
 import { syncLoginEmail } from "@/lib/logins";
 import { requireOwner } from "@/lib/owner";
 import { UPI_ID_RE } from "@/lib/payments";
@@ -51,6 +52,28 @@ export async function saveGym(
   const parsed = gymSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return fieldErrors(parsed.error);
   const { name, city, phone, address, graceDays, upiId, gstin } = parsed.data;
+  // The Torq API checks the GSTIN's checksum and that it matches the gym's state.
+  let gst: {
+    gstin: string | null;
+    gstVerified: boolean;
+    pan: string | null;
+  } | null = null;
+  if (gstin !== undefined) {
+    if (!gstin) gst = { gstin: null, gstVerified: false, pan: null };
+    else {
+      const res = await api<{ valid: boolean; gstin: string; error: string }>(
+        "/v1/validate/gstin",
+        { body: { gstin } },
+      );
+      if (!res.ok) return { error: res.error };
+      if (!res.valid) return { fieldErrors: { gstin: [res.error] } };
+      gst = {
+        gstin: res.gstin,
+        gstVerified: true,
+        pan: res.gstin.slice(2, 12),
+      };
+    }
+  }
   await prisma.gym.update({
     where: { id: gymId },
     data: {
@@ -60,7 +83,7 @@ export async function saveGym(
       address: address ?? null,
       ...(graceDays != null && { graceDays: Math.round(graceDays) }),
       ...(upiId !== undefined && { upiId: upiId || null }),
-      ...(gstin !== undefined && { gstin: gstin || null }),
+      ...(gst ?? {}),
     },
   });
   revalidatePath("/", "layout"); // gym name shows in every header

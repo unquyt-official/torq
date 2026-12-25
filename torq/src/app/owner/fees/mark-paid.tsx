@@ -26,7 +26,7 @@ export function MarkPaid({ membershipId }: { membershipId: string }) {
       />
       <Button
         size="sm"
-        disabled={pending}
+        loading={pending}
         onClick={() =>
           start(async () => {
             const r = await markPaid(membershipId, method);

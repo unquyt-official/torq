@@ -54,7 +54,7 @@ export function AiDraft<T>({
           aria-label="Brief for the AI (optional)"
         />
         <div className="flex flex-wrap items-center gap-3">
-          <Button type="button" onClick={run} disabled={pending}>
+          <Button type="button" onClick={run} loading={pending}>
             {pending ? <Loader2 className="animate-spin" /> : <Sparkles />}
             {pending ? "Drafting… (up to a minute)" : "Draft with AI"}
           </Button>

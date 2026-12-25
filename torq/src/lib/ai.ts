@@ -1,34 +1,65 @@
 import "server-only";
 
-import Anthropic from "@anthropic-ai/sdk";
 import type { Profile } from "@prisma/client";
+import { z } from "zod";
 
+import { api } from "@/lib/api";
 import { effectiveGoals } from "@/lib/goals";
 import { DIET_LABELS, GENDER_LABELS, GOAL_LABELS } from "@/lib/labels";
 
-export const AI_MODEL = "claude-opus-5-6";
-// Re-runs a refused request on a suitable model, inside the same call.
-export const FALLBACK = () => ({
-  betas: ["server-side-fallback-2026-07-01"],
-  fallbacks: "default" as const,
-});
+/**
+ * AI goes through the Torq API's gateway (Django). It picks the provider the
+ * Superadmin chose (Gemini by default; Claude or any OpenAI-compatible API),
+ * enforces each person's daily token limit and the gym's monthly budget, and
+ * records usage. Failures come back as friendly messages, never exceptions.
+ */
+type Msg = { role: "user" | "assistant"; content: string };
+export type AiOutcome<T> =
+  { ok: true; value: T } | { ok: false; error: string };
 
-let client: Anthropic | null = null;
-/** Reads ANTHROPIC_API_KEY (or an `ant auth login` profile). Throws if neither exists. */
-export const ai = () => (client ??= new Anthropic());
+type Completion = {
+  text: string;
+  json: unknown;
+  usage: { todayUsed: number; todayLimit: number };
+};
 
-/** A user-facing message for any AI failure. Never leaks internals. */
-export function aiErrorMessage(e: unknown): string {
-  if (e instanceof Anthropic.AuthenticationError)
-    return "AI Coach isn't set up: the API key is invalid.";
-  if (e instanceof Anthropic.RateLimitError)
-    return "AI Coach is busy. Try again in a minute.";
-  if (e instanceof Anthropic.APIError)
-    return "AI Coach couldn't answer right now. Try again.";
-  if (e instanceof Anthropic.AnthropicError)
-    return "AI Coach isn't set up yet: add ANTHROPIC_API_KEY to .env.";
-  console.error("AI Coach:", e);
-  return "AI Coach couldn't answer right now. Try again.";
+export async function aiText(
+  feature: string,
+  system: string,
+  messages: Msg[],
+  maxTokens = 1500,
+): Promise<AiOutcome<string>> {
+  const res = await api<Completion>("/v1/ai/complete", {
+    body: { feature, system, messages, maxTokens },
+    timeoutMs: 60_000,
+  });
+  if (!res.ok) return { ok: false, error: res.error };
+  return { ok: true, value: res.text.trim() };
+}
+
+/** Structured output: the reply is checked against the Zod schema, or it fails cleanly. */
+export async function aiJson<T extends z.ZodType>(
+  feature: string,
+  schema: T,
+  system: string,
+  prompt: string,
+  maxTokens = 8000,
+): Promise<AiOutcome<z.infer<T>>> {
+  const res = await api<Completion>("/v1/ai/complete", {
+    body: {
+      feature,
+      system,
+      messages: [{ role: "user", content: prompt }],
+      maxTokens,
+      jsonSchema: z.toJSONSchema(schema),
+    },
+    timeoutMs: 60_000,
+  });
+  if (!res.ok) return { ok: false, error: res.error };
+  const parsed = schema.safeParse(res.json);
+  if (!parsed.success)
+    return { ok: false, error: "The AI draft didn't fit. Try again." };
+  return { ok: true, value: parsed.data };
 }
 
 const ageOf = (dob: Date | null) =>

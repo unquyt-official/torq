@@ -18,7 +18,7 @@ export function SubmitButton({
   const status = useFormStatus();
   const pending = pendingProp ?? status.pending;
   return (
-    <Button type="submit" disabled={pending || props.disabled} {...props}>
+    <Button type="submit" loading={pending} {...props}>
       {pending ? pendingLabel : children}
     </Button>
   );

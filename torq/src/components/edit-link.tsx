@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Pencil } from "lucide-react";
 
-import { buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button-variants";
 
 /** Explicit "Edit" action for a list row. */
 export function EditLink({ href, label }: { href: string; label: string }) {

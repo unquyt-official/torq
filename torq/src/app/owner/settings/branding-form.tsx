@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useTransition } from "react";
+import { useProgress } from "@/components/progress";
 import { useRouter } from "next/navigation";
 import { Check, ImageUp, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -43,6 +44,7 @@ export function BrandingForm({
   const input = useRef<HTMLInputElement>(null);
   const router = useRouter();
   const [pending, start] = useTransition();
+  useProgress(pending);
   const run = (fn: () => Promise<Result>) =>
     start(async () => {
       const r = await fn();
@@ -93,7 +95,7 @@ export function BrandingForm({
           />
           <Button
             variant="outline"
-            disabled={pending}
+            loading={pending}
             onClick={() => input.current?.click()}
           >
             <ImageUp /> {logoUrl ? "Change logo" : "Upload logo"}
@@ -101,7 +103,7 @@ export function BrandingForm({
           {logoUrl && (
             <Button
               variant="ghost"
-              disabled={pending}
+              loading={pending}
               onClick={() => run(removeGymLogo)}
             >
               <Trash2 /> Remove

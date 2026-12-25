@@ -26,7 +26,7 @@ import {
   type DiscountCandidate,
 } from "@/lib/pricing";
 import { trainerReward } from "@/lib/referrals";
-import { memberLimitError } from "@/lib/billing";
+import { memberLimitError, membersChanged } from "@/lib/billing";
 import { requireOwner } from "@/lib/owner";
 import { notify } from "@/lib/notifications";
 import { nextInvoiceNo } from "@/lib/payments";
@@ -166,6 +166,7 @@ export async function saveMember(
       return m;
     });
     if (data.trainerId) await notifyNewClient(gymId, data.trainerId, member);
+    await membersChanged(gymId); // peak usage + limit alerts
     revalidatePath("/owner/members");
     redirect(`/owner/members/${member.id}`);
   } catch (e) {

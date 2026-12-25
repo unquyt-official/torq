@@ -56,7 +56,7 @@ export function AddProgressPhoto() {
       />
       <Button
         variant="outline"
-        disabled={pending}
+        loading={pending}
         onClick={() => input.current?.click()}
       >
         <Camera /> {pending ? "Uploading…" : "Add photo"}
@@ -74,7 +74,7 @@ export function DeletePhoto({ id }: { id: string }) {
       size="icon"
       className="absolute top-1.5 right-1.5 size-7 opacity-80"
       aria-label="Delete photo"
-      disabled={pending}
+      loading={pending}
       onClick={() =>
         window.confirm("Delete this photo?") &&
         start(async () => {

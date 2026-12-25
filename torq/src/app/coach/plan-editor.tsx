@@ -542,7 +542,7 @@ export function PlanEditor({
           </p>
           <div className="flex flex-wrap gap-2">
             {initial && (
-              <Button variant="ghost" onClick={remove} disabled={pending}>
+              <Button variant="ghost" onClick={remove} loading={pending}>
                 <Trash2 /> Remove
               </Button>
             )}
@@ -724,7 +724,7 @@ function ExercisePicker({
             <span className="text-muted-foreground">Equipment</span>
             <Input name="equipment" maxLength={30} placeholder="Optional" />
           </label>
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" loading={pending}>
             {pending ? "Adding…" : "Create & add"}
           </Button>
         </form>

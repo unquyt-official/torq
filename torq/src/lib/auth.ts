@@ -2,11 +2,12 @@ import "server-only";
 
 import { cache } from "react";
 import { io } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import type { Role } from "@prisma/client";
 
 import { prisma } from "@/lib/prisma";
-import { createClient } from "@/lib/supabase/server";
+import { SESSION_COOKIE, verifySession } from "@/lib/session";
 
 /**
  * Data Access Layer: the ONLY place pages and actions should get the current
@@ -16,20 +17,25 @@ import { createClient } from "@/lib/supabase/server";
 /**
  * The signed-in user's id for this request, or null.
  *
- * getClaims() verifies the session JWT's signature locally (this project signs
- * with asymmetric ES256 keys; the public keys are fetched once and cached), so
- * no round-trip to Supabase Auth is needed on every page. Deactivated people
- * are still locked out immediately via Profile.isActive in requireProfile().
+ * The session JWT (issued by the Torq API) is verified locally. Its token
+ * version must match AuthUser.tokenVersion, so a password change or
+ * "sign out everywhere" ends old sessions at once. Deactivated people are
+ * locked out via Profile.isActive in requireProfile().
  */
 export const getAuthUser = cache(async () => {
   // Session checks compare token expiry with the current time (Date.now()).
   // Tell Next.js this is per-request I/O so it is never baked into a prerender.
   await io();
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.getClaims();
-  const sub = data?.claims?.sub;
-  if (error || !sub) return null;
-  return { id: sub };
+  const claims = await verifySession(
+    (await cookies()).get(SESSION_COOKIE)?.value,
+  );
+  if (!claims) return null;
+  const user = await prisma.authUser.findUnique({
+    where: { id: claims.sub },
+    select: { tokenVersion: true },
+  });
+  if (!user || user.tokenVersion !== claims.tv) return null;
+  return { id: claims.sub };
 });
 
 /** The Torq profile (with gym) for the signed-in user, or null. */
@@ -49,8 +55,9 @@ export type CurrentProfile = NonNullable<
 /** Where each role lands after login. */
 export function homePathFor(role: Role): string {
   switch (role) {
-    case "OWNER":
     case "PLATFORM_ADMIN":
+      return "/superadmin";
+    case "OWNER":
       return "/owner";
     case "TRAINER":
       return "/trainer";
@@ -68,5 +75,8 @@ export async function requireProfile(roles?: Role[]): Promise<CurrentProfile> {
   if (!profile || !profile.isActive) redirect("/login");
   if (roles && !roles.includes(profile.role))
     redirect(homePathFor(profile.role));
+  // Torq suspended this gym: nobody in it can use the app until it's lifted.
+  if (profile.gym?.suspendedAt && profile.role !== "PLATFORM_ADMIN")
+    redirect("/suspended");
   return profile;
 }

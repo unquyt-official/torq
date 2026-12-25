@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { Check } from "lucide-react";
 import { toast } from "sonner";
 
@@ -27,11 +27,16 @@ export function PlanPicker({
   );
   const [busy, setBusy] = useState<string | null>(null);
   const [, start] = useTransition();
+  // One idempotency key per plan+cycle choice: retries reuse the same checkout.
+  const attempts = useRef(new Map<string, string>());
 
   const choose = (plan: string) => {
+    if (busy) return;
     setBusy(plan);
+    const k = `${plan}:${cycle}`;
+    if (!attempts.current.has(k)) attempts.current.set(k, crypto.randomUUID());
     start(async () => {
-      const r = await startSubscription(plan, cycle);
+      const r = await startSubscription(plan, cycle, attempts.current.get(k)!);
       if (r.ok) window.location.href = r.url;
       else {
         toast.error(r.error);
@@ -138,7 +143,7 @@ export function CancelSubscription() {
       <Button
         variant="destructive"
         size="sm"
-        disabled={pending}
+        loading={pending}
         onClick={() =>
           start(async () => {
             const r = await cancelMySubscription();

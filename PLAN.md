@@ -33,6 +33,7 @@ flowchart TD
     G --> H
     H --> I[Phase 8<br/>Polish, PWA, Deploy & Pilot Gym]
     I --> J[Phase 9<br/>Go-to-market & SaaS Billing]
+    J --> K[Phase 10<br/>Django API, Superadmin & Limits]
 ```
 
 ## 4. Phases in detail
@@ -49,6 +50,7 @@ flowchart TD
 | **7** ✅ | **Dashboards & progress** | Owner: active members, revenue, renewals due, churn risk. Member: weight chart, body measurements, progress photos, streaks | Each role has a useful home screen |
 | **8** 🟡 | **Polish & launch** | Mobile-first UI, installable PWA, gym branding (logo/colours/subdomain), deploy (Vercel + managed Postgres), backups, pilot with 1–2 local gyms | A real gym uses it daily for 2 weeks |
 | **9** 🟡 | **Go-to-market** | Pricing tiers, SaaS subscription billing for gyms, landing page, demo gym, referral offer | First paying gyms |
+| **10** 🟡 | **Own backend & control** | Django API on Vercel (own logins, no Supabase Auth), Superadmin portal, per-gym limits and overage billing, per-person AI token limits, switchable AI provider (Gemini default), idempotent Razorpay, GSTIN/pincode checks and duplicate-trial detection, alert emails, loaders | Superadmin controls every gym's usage; next: move remaining gym features into the API |
 
 ## 5. Suggested tech stack
 
@@ -111,4 +113,4 @@ Entrepreneur/
 
 ---
 
-*Status: Phases 0–7 complete. Phases 8 and 9 are built: installable app, gym branding, deploy setup (torq/DEPLOY.md), Torq plans (Starter ₹999 / Pro ₹1,999 / Elite ₹3,499, 14-day trial), Razorpay subscription billing, plan limits, gym-to-gym referrals, a one-click demo gym, an /admin page and landing-page pricing. Still needed from you: Vercel and Razorpay accounts, then the pilot gym and the first paying gyms. AI Coach needs ANTHROPIC_API_KEY.*
+*Status: Phases 0–7 complete. Phase 10 is built: a Django API (torq/api) now handles logins, signup checks, limits, AI, billing, Superadmin and alerts; the gym features (members, plans, fees...) still run in Next.js and move to the API next. Phases 8 and 9 are built: installable app, gym branding, deploy setup (torq/DEPLOY.md), Torq plans (Starter ₹999 / Pro ₹1,999 / Elite ₹3,499, 14-day trial), Razorpay subscription billing, plan limits, gym-to-gym referrals, a one-click demo gym, an /admin page and landing-page pricing. Still needed from you: Vercel and Razorpay accounts, then the pilot gym and the first paying gyms. AI Coach needs GEMINI_API_KEY in the API.*
