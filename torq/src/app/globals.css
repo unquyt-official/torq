@@ -56,6 +56,12 @@
    shade of that hue, so the whole app reads as one colour family.
    html[data-accent] picks the hue; html.dark switches light/dark.
    ------------------------------------------------------------------ */
+/* Default (no choice yet): UnQuyt violet. Kept first so every
+   [data-accent] rule below overrides it. */
+:root {
+  --h: 292;
+  --c: 0.17;
+}
 [data-accent="ember"] {
   --h: 45;
   --c: 0.19;
@@ -68,7 +74,6 @@
   --h: 155;
   --c: 0.13;
 }
-:root,
 [data-accent="violet"] {
   --h: 292;
   --c: 0.17;
@@ -353,9 +358,25 @@
   }
 }
 
-/* The "Quyt" half of the UnQuyt wordmark: fixed brand violet, like the logo. */
+/* Logo colours. They follow the colour theme; Mono uses a mid grey so the
+   logo stays visible on both the dark header and light pages. */
+:root {
+  --logo-accent: var(--primary);
+}
+[data-accent="mono"] {
+  --logo-accent: oklch(0.62 0 0);
+}
+/* The crescent and rim light of the athlete mark. */
+.unquyt-glow {
+  background: var(--logo-accent);
+}
+/* The "Quyt" half of the wordmark. */
 .unquyt-quyt {
-  background: linear-gradient(180deg, #b98cff 0%, #8b5cf6 55%, #6d28d9 100%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklch, var(--logo-accent), white 30%) 0%,
+    var(--logo-accent) 100%
+  );
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
