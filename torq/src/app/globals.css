@@ -358,9 +358,45 @@
   }
 }
 
-/* The "Quyt" half of the UnQuyt wordmark: fixed brand violet, like the logo. */
+/* ---- UnQuyt logo, in the active colour theme -------------------------
+   The athlete mark swaps to the copy recoloured for the theme, and "Quyt"
+   uses a bright tint of the theme hue, so the logo always belongs to the
+   page around it. The default (violet) comes first so the theme rules win. */
+:root {
+  --logo-mark: url("/brand/mark-violet.png");
+  --logo-accent: oklch(0.68 calc(var(--c) * 1.15) var(--h));
+}
+[data-accent="ember"] {
+  --logo-mark: url("/brand/mark-ember.png");
+}
+[data-accent="ocean"] {
+  --logo-mark: url("/brand/mark-ocean.png");
+}
+[data-accent="forest"] {
+  --logo-mark: url("/brand/mark-forest.png");
+}
+[data-accent="rose"] {
+  --logo-mark: url("/brand/mark-rose.png");
+}
+[data-accent="mono"] {
+  --logo-mark: url("/brand/mark-mono.png");
+  --logo-accent: oklch(0.62 0 0);
+}
+.dark[data-accent="mono"] {
+  --logo-accent: oklch(0.82 0 0);
+}
+.unquyt-mark {
+  aspect-ratio: 240 / 256;
+  background: var(--logo-mark) center / contain no-repeat;
+}
+/* The "Quyt" half of the wordmark. */
 .unquyt-quyt {
-  background: linear-gradient(180deg, #b98cff 0%, #8b5cf6 55%, #6d28d9 100%);
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklch, var(--logo-accent), white 28%) 0%,
+    var(--logo-accent) 60%,
+    color-mix(in oklch, var(--logo-accent), black 12%) 100%
+  );
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;

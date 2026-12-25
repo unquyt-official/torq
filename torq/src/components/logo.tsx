@@ -1,11 +1,21 @@
-import Image from "next/image";
-import mark from "@/assets/brand/unquyt-mark.png";
 import { cn } from "@/lib/utils";
 
 /**
+ * The athlete mark, in the active colour theme. CSS picks the matching copy
+ * (public/brand/mark-<theme>.png, built by scripts/make-brand-assets.mjs).
+ */
+export function LogoMark({ className }: { className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={cn("unquyt-mark inline-block h-12 shrink-0", className)}
+    />
+  );
+}
+
+/**
  * The UnQuyt logo: the athlete mark beside the heavy italic wordmark.
- * "Un" follows the text colour (readable on light pages and the dark header);
- * "Quyt" keeps the fixed brand violet, whatever colour theme a gym picks.
+ * "Un" follows the text colour; the mark's glow and "Quyt" follow the theme.
  */
 export function Logo({
   className,
@@ -22,22 +32,10 @@ export function Logo({
         className,
       )}
     >
-      {showMark && (
-        <Image
-          src={mark}
-          alt=""
-          loading="eager"
-          className="-my-[0.2em] h-[1.5em] w-auto shrink-0"
-        />
-      )}
+      {showMark && <LogoMark className="-my-[0.2em] h-[1.5em]" />}
       <span>
         Un<span className="unquyt-quyt">Quyt</span>
       </span>
     </span>
   );
-}
-
-/** Just the athlete mark, e.g. for loaders. */
-export function LogoMark({ className }: { className?: string }) {
-  return <Image src={mark} alt="" className={cn("h-12 w-auto", className)} />;
 }

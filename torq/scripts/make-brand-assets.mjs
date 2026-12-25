@@ -1,5 +1,6 @@
 // Builds the UnQuyt app icons and the in-app athlete mark from the artwork in ../logo.
 // Run from torq/:  node scripts/make-brand-assets.mjs
+import { mkdirSync } from "node:fs";
 import sharp from "sharp";
 
 const NEON = "../logo/UnQuyt Athletic Neon Logo.png"; // transparent background
@@ -17,11 +18,24 @@ const crop = await sharp(NEON)
   .png()
   .toBuffer();
 
-// ---- In-app mark: the purple athlete + crescent, as in the artwork
-await sharp(crop)
-  .resize({ height: 256 })
-  .png({ compressionLevel: 9 })
-  .toFile("src/assets/brand/unquyt-mark.png");
+// ---- In-app mark: one copy per colour theme, so the glow matches the theme.
+// The artwork's glow is violet; each theme rotates its hue (LCh) to the theme hue.
+mkdirSync("public/brand", { recursive: true });
+const THEMES = {
+  violet: { hue: 0 },
+  ember: { hue: 100 },
+  ocean: { hue: -40 },
+  forest: { hue: -155 },
+  rose: { hue: 62 },
+  mono: { grey: true },
+};
+for (const [name, t] of Object.entries(THEMES)) {
+  let img = sharp(crop).resize({ height: 256 });
+  img = t.grey
+    ? img.modulate({ saturation: 0, brightness: 1.25 })
+    : img.modulate({ hue: t.hue });
+  await img.png({ compressionLevel: 9 }).toFile(`public/brand/mark-${name}.png`);
+}
 
 // ---- App icons: the purple athlete mark
 const BG = "#0b0714"; // near-black violet, like the neon artwork's backdrop
