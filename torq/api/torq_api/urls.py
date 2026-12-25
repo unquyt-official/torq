@@ -1,3 +1,4 @@
+import os
 from django.http import JsonResponse
 from django.urls import path
 
@@ -5,7 +6,20 @@ from core.views import auth, cron, gyms, superadmin as sa
 
 
 def health(_request):
-    return JsonResponse({"ok": True, "service": "torq-api"})
+    """Liveness plus which settings are present (never their values)."""
+    from django.conf import settings as s
+
+    config = {
+        "database": bool(s.DATABASES.get("default", {}).get("NAME")),
+        "authSecret": bool(s.AUTH_JWT_SECRET),
+        "internalKey": bool(s.INTERNAL_API_KEY),
+        "djangoSecret": bool(os.environ.get("DJANGO_SECRET_KEY")),
+        "cronSecret": bool(os.environ.get("CRON_SECRET")),
+        "ai": any(os.environ.get(k) for k in ("GEMINI_API_KEY", "ANTHROPIC_API_KEY", "OPENAI_API_KEY")),
+        "razorpay": bool(os.environ.get("RAZORPAY_KEY_ID") and os.environ.get("RAZORPAY_KEY_SECRET")),
+        "email": bool(s.EMAIL_HOST or os.environ.get("RESEND_API_KEY")),
+    }
+    return JsonResponse({"ok": True, "service": "torq-api", "config": config})
 
 
 urlpatterns = [

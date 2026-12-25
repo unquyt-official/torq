@@ -8,6 +8,7 @@ from datetime import timedelta
 
 import jwt
 from django.conf import settings
+from django.db import OperationalError
 from django.http import HttpRequest, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 
@@ -35,6 +36,9 @@ class Caller:
 
 
 def issue_token(user: AuthUser) -> str:
+    if not settings.AUTH_JWT_SECRET:
+        log.error("AUTH_JWT_SECRET is not set: logins cannot be signed")
+        raise ApiError(503, "Torq's server isn't fully set up (AUTH_JWT_SECRET is missing). Please tell the Torq team.", code="server_setup")
     now = utcnow()
     return jwt.encode(
         {"sub": str(user.id), "tv": user.token_version, "iat": now, "exp": now + timedelta(days=SESSION_DAYS)},
@@ -117,6 +121,12 @@ def endpoint(methods=("GET",), auth="user", roles=None):
                 if e.code:
                     body["code"] = e.code
                 return JsonResponse(body, status=e.status)
+            except OperationalError:  # database unreachable or out of connections
+                log.exception("Database unavailable in %s", fn.__name__)
+                return JsonResponse(
+                    {"error": "Torq is very busy right now. Please try again in a minute.", "code": "db_unavailable"},
+                    status=503,
+                )
             except Exception:  # never leak internals to the app
                 log.exception("Unhandled error in %s", fn.__name__)
                 return JsonResponse({"error": "Something went wrong on our side. Please try again."}, status=500)

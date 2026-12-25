@@ -72,6 +72,7 @@ EMAIL_HOST = env("EMAIL_HOST")
 EMAIL_PORT = int(env("EMAIL_PORT", "587") or 587)
 EMAIL_HOST_USER = env("EMAIL_HOST_USER") or env("EMAIL_USERNAME")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD") or env("EMAIL_PASSWORD")
+EMAIL_TIMEOUT = 10  # seconds; never let a slow mail server hang a request
 EMAIL_USE_TLS = (env("EMAIL_USE_TLS", "1") or "1").strip().lower() in ("1", "true", "yes", "on")
 EMAIL_BACKEND = (
     "django.core.mail.backends.smtp.EmailBackend" if EMAIL_HOST else "django.core.mail.backends.locmem.EmailBackend"
